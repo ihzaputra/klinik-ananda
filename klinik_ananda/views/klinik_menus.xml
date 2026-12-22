@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_klinik_root" name="Klinik" sequence="5"
+              web_icon="klinik_ananda,static/description/icon.png"
+              groups="group_klinik_admin"/>
+
+    <menuitem id="menu_klinik_pendaftaran" name="Pendaftaran" parent="menu_klinik_root" sequence="10"/>
+    <menuitem id="menu_klinik_antrean" name="Antrean Hari Ini" parent="menu_klinik_pendaftaran"
+              action="action_klinik_antrean" sequence="10"/>
+    <menuitem id="menu_klinik_kunjungan" name="Semua Kunjungan" parent="menu_klinik_pendaftaran"
+              action="action_klinik_kunjungan" sequence="20"/>
+    <menuitem id="menu_klinik_pasien" name="Data Pasien" parent="menu_klinik_pendaftaran"
+              action="action_klinik_pasien" sequence="30"/>
+
+    <menuitem id="menu_klinik_pelayanan" name="Pelayanan" parent="menu_klinik_root" sequence="20"
+              groups="group_klinik_medis"/>
+    <menuitem id="menu_klinik_kehamilan" name="Status ANC" parent="menu_klinik_pelayanan"
+              action="action_klinik_kehamilan" sequence="10"/>
+    <menuitem id="menu_klinik_akseptor" name="Akseptor KB" parent="menu_klinik_pelayanan"
+              action="action_klinik_akseptor" sequence="20"/>
+    <menuitem id="menu_klinik_imunisasi" name="Riwayat Imunisasi" parent="menu_klinik_pelayanan"
+              action="action_klinik_imunisasi" sequence="30"/>
+    <menuitem id="menu_klinik_pengingat_imunisasi" name="Pengingat Imunisasi" parent="menu_klinik_pelayanan"
+              action="action_klinik_jadwal_imunisasi_pasien" sequence="40"/>
+    <menuitem id="menu_klinik_kunjungan_ulang" name="Jadwal Kunjungan Ulang" parent="menu_klinik_pelayanan"
+              action="action_klinik_kunjungan_ulang" sequence="50"/>
+
+    <menuitem id="menu_klinik_farmasi" name="Farmasi" parent="menu_klinik_root" sequence="30"
+              groups="group_klinik_medis"/>
+    <menuitem id="menu_klinik_resep" name="Resep Masuk" parent="menu_klinik_farmasi"
+              action="action_klinik_resep" sequence="10"/>
+    <menuitem id="menu_klinik_obat" name="Stok Obat" parent="menu_klinik_farmasi"
+              action="action_klinik_obat" sequence="20"/>
+    <menuitem id="menu_klinik_obat_template" name="Master Obat" parent="menu_klinik_farmasi"
+              action="action_klinik_obat_template" sequence="30" groups="group_klinik_manager"/>
+
+    <menuitem id="menu_klinik_tagihan" name="Tagihan" parent="menu_klinik_root" sequence="40"/>
+    <menuitem id="menu_klinik_faktur" name="Faktur Pasien" parent="menu_klinik_tagihan"
+              action="account.action_move_out_invoice" sequence="10"/>
+
+    <menuitem id="menu_klinik_laporan" name="Laporan" parent="menu_klinik_root" sequence="50"
+              groups="group_klinik_manager"/>
+    <menuitem id="menu_klinik_laporan_kunjungan" name="Analisis Kunjungan" parent="menu_klinik_laporan"
+              action="action_klinik_laporan_kunjungan" sequence="10"/>
+    <menuitem id="menu_klinik_laporan_obat" name="Pemakaian Obat" parent="menu_klinik_laporan"
+              action="action_klinik_pemakaian_obat" sequence="20"/>
+
+    <menuitem id="menu_klinik_konfigurasi" name="Konfigurasi" parent="menu_klinik_root" sequence="90"
+              groups="group_klinik_manager"/>
+    <menuitem id="menu_klinik_layanan" name="Layanan &amp; Tarif" parent="menu_klinik_konfigurasi"
+              action="action_klinik_layanan" sequence="10"/>
+    <menuitem id="menu_klinik_pegawai" name="Pegawai Klinik" parent="menu_klinik_konfigurasi"
+              action="action_klinik_pegawai" sequence="20"/>
+    <menuitem id="menu_klinik_vaksin" name="Vaksin" parent="menu_klinik_konfigurasi"
+              action="action_klinik_vaksin" sequence="30"/>
+    <menuitem id="menu_klinik_jadwal_imunisasi" name="Jadwal Imunisasi" parent="menu_klinik_konfigurasi"
+              action="action_klinik_jadwal_imunisasi" sequence="40"/>
+    <menuitem id="menu_klinik_metode_kb" name="Metode KB" parent="menu_klinik_konfigurasi"
+              action="action_klinik_metode_kb" sequence="50"/>
+    <menuitem id="menu_klinik_diagnosa" name="Diagnosis ICD-10" parent="menu_klinik_konfigurasi"
+              action="action_klinik_diagnosa" sequence="60"/>
+</odoo>

@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_employee_form_klinik" model="ir.ui.view">
+        <field name="name">hr.employee.form.klinik</field>
+        <field name="model">hr.employee</field>
+        <field name="inherit_id" ref="hr.view_employee_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//page[@name='work_information']//field[@name='job_title']" position="after">
+                <field name="jenis_tenaga"/>
+                <field name="no_str" invisible="jenis_tenaga in (False, 'administrasi')"/>
+                <field name="no_sip" invisible="jenis_tenaga in (False, 'administrasi')"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_klinik_pegawai_list" model="ir.ui.view">
+        <field name="name">klinik.pegawai.list</field>
+        <field name="model">hr.employee</field>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <list string="Pegawai Klinik">
+                <field name="name"/>
+                <field name="jenis_tenaga"/>
+                <field name="job_title"/>
+                <field name="no_sip" optional="show"/>
+                <field name="work_phone" optional="show"/>
+                <field name="user_id" optional="show" string="Akun Pengguna"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_klinik_pegawai" model="ir.actions.act_window">
+        <field name="name">Pegawai Klinik</field>
+        <field name="res_model">hr.employee</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_ids" eval="[Command.clear(),
+            Command.create({'view_mode': 'list', 'view_id': ref('view_klinik_pegawai_list')}),
+            Command.create({'view_mode': 'form', 'view_id': ref('hr.view_employee_form')})]"/>
+    </record>
+</odoo>

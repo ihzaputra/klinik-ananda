@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- Subset ICD-10 (WHO) yang sering dipakai pada klinik pratama/praktik bidan -->
+    <record id="icd_z340" model="klinik.diagnosa"><field name="kode">Z34.0</field><field name="name">Pengawasan kehamilan normal pertama</field></record>
+    <record id="icd_z348" model="klinik.diagnosa"><field name="kode">Z34.8</field><field name="name">Pengawasan kehamilan normal lainnya</field></record>
+    <record id="icd_z359" model="klinik.diagnosa"><field name="kode">Z35.9</field><field name="name">Pengawasan kehamilan risiko tinggi, tidak spesifik</field></record>
+    <record id="icd_z321" model="klinik.diagnosa"><field name="kode">Z32.1</field><field name="name">Kehamilan terkonfirmasi</field></record>
+    <record id="icd_o210" model="klinik.diagnosa"><field name="kode">O21.0</field><field name="name">Hiperemesis gravidarum ringan</field></record>
+    <record id="icd_o990" model="klinik.diagnosa"><field name="kode">O99.0</field><field name="name">Anemia yang menyertai kehamilan</field></record>
+    <record id="icd_o13" model="klinik.diagnosa"><field name="kode">O13</field><field name="name">Hipertensi gestasional</field></record>
+    <record id="icd_o800" model="klinik.diagnosa"><field name="kode">O80.0</field><field name="name">Persalinan spontan presentasi belakang kepala</field></record>
+    <record id="icd_z390" model="klinik.diagnosa"><field name="kode">Z39.0</field><field name="name">Perawatan dan pemeriksaan segera setelah persalinan</field></record>
+    <record id="icd_z392" model="klinik.diagnosa"><field name="kode">Z39.2</field><field name="name">Pemeriksaan rutin masa nifas</field></record>
+    <record id="icd_z300" model="klinik.diagnosa"><field name="kode">Z30.0</field><field name="name">Konseling dan nasihat umum kontrasepsi</field></record>
+    <record id="icd_z301" model="klinik.diagnosa"><field name="kode">Z30.1</field><field name="name">Pemasangan alat kontrasepsi dalam rahim (IUD)</field></record>
+    <record id="icd_z304" model="klinik.diagnosa"><field name="kode">Z30.4</field><field name="name">Pengawasan penggunaan obat kontrasepsi</field></record>
+    <record id="icd_z305" model="klinik.diagnosa"><field name="kode">Z30.5</field><field name="name">Pengawasan alat kontrasepsi dalam rahim</field></record>
+    <record id="icd_z308" model="klinik.diagnosa"><field name="kode">Z30.8</field><field name="name">Penatalaksanaan kontrasepsi lainnya (implan)</field></record>
+    <record id="icd_z238" model="klinik.diagnosa"><field name="kode">Z23.8</field><field name="name">Kebutuhan imunisasi terhadap penyakit bakteri tunggal lainnya</field></record>
+    <record id="icd_z271" model="klinik.diagnosa"><field name="kode">Z27.8</field><field name="name">Kebutuhan imunisasi terhadap kombinasi penyakit infeksi lainnya</field></record>
+    <record id="icd_z001" model="klinik.diagnosa"><field name="kode">Z00.1</field><field name="name">Pemeriksaan kesehatan rutin anak</field></record>
+    <record id="icd_z713" model="klinik.diagnosa"><field name="kode">Z71.9</field><field name="name">Konseling, tidak spesifik</field></record>
+    <record id="icd_j069" model="klinik.diagnosa"><field name="kode">J06.9</field><field name="name">Infeksi saluran pernapasan atas akut (ISPA)</field></record>
+    <record id="icd_j00" model="klinik.diagnosa"><field name="kode">J00</field><field name="name">Nasofaringitis akut (common cold)</field></record>
+    <record id="icd_a09" model="klinik.diagnosa"><field name="kode">A09</field><field name="name">Diare dan gastroenteritis yang diduga infeksi</field></record>
+    <record id="icd_r509" model="klinik.diagnosa"><field name="kode">R50.9</field><field name="name">Demam, tidak spesifik</field></record>
+    <record id="icd_r51" model="klinik.diagnosa"><field name="kode">R51</field><field name="name">Sakit kepala</field></record>
+    <record id="icd_k30" model="klinik.diagnosa"><field name="kode">K30</field><field name="name">Dispepsia</field></record>
+    <record id="icd_d509" model="klinik.diagnosa"><field name="kode">D50.9</field><field name="name">Anemia defisiensi besi, tidak spesifik</field></record>
+    <record id="icd_i10" model="klinik.diagnosa"><field name="kode">I10</field><field name="name">Hipertensi esensial (primer)</field></record>
+    <record id="icd_n390" model="klinik.diagnosa"><field name="kode">N39.0</field><field name="name">Infeksi saluran kemih</field></record>
+    <record id="icd_l22" model="klinik.diagnosa"><field name="kode">L22</field><field name="name">Dermatitis popok (diaper rash)</field></record>
+    <record id="icd_l309" model="klinik.diagnosa"><field name="kode">L30.9</field><field name="name">Dermatitis, tidak spesifik</field></record>
+    <record id="icd_h109" model="klinik.diagnosa"><field name="kode">H10.9</field><field name="name">Konjungtivitis, tidak spesifik</field></record>
+    <record id="icd_m545" model="klinik.diagnosa"><field name="kode">M54.5</field><field name="name">Nyeri punggung bawah</field></record>
+    <record id="icd_n946" model="klinik.diagnosa"><field name="kode">N94.6</field><field name="name">Dismenore, tidak spesifik</field></record>
+    <record id="icd_b370" model="klinik.diagnosa"><field name="kode">B37.0</field><field name="name">Stomatitis kandida (sariawan jamur)</field></record>
+    <record id="icd_p599" model="klinik.diagnosa"><field name="kode">P59.9</field><field name="name">Ikterus neonatorum, tidak spesifik</field></record>
+</odoo>

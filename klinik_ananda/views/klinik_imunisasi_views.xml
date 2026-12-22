@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_klinik_imunisasi_list" model="ir.ui.view">
+        <field name="name">klinik.imunisasi.list</field>
+        <field name="model">klinik.imunisasi</field>
+        <field name="arch" type="xml">
+            <list string="Riwayat Imunisasi">
+                <field name="tanggal"/>
+                <field name="pasien_id"/>
+                <field name="vaksin_id"/>
+                <field name="dosis_ke"/>
+                <field name="usia_saat_pemberian"/>
+                <field name="no_batch" optional="show"/>
+                <field name="pemberi_id" optional="show"/>
+                <field name="kunjungan_id" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_klinik_imunisasi_form" model="ir.ui.view">
+        <field name="name">klinik.imunisasi.form</field>
+        <field name="model">klinik.imunisasi</field>
+        <field name="arch" type="xml">
+            <form string="Imunisasi">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="pasien_id"/>
+                            <field name="vaksin_id"/>
+                            <field name="dosis_ke"/>
+                            <field name="tanggal"/>
+                            <field name="usia_saat_pemberian"/>
+                        </group>
+                        <group>
+                            <field name="pemberi_id"/>
+                            <field name="no_batch"/>
+                            <field name="lokasi_suntik"/>
+                            <field name="kunjungan_id" readonly="1"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="kipi"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_klinik_imunisasi_search" model="ir.ui.view">
+        <field name="name">klinik.imunisasi.search</field>
+        <field name="model">klinik.imunisasi</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="pasien_id"/>
+                <field name="vaksin_id"/>
+                <filter name="tanggal" string="Tanggal" date="tanggal"/>
+                <group>
+                    <filter name="group_vaksin" string="Vaksin" context="{'group_by': 'vaksin_id'}"/>
+                    <filter name="group_bulan" string="Bulan" context="{'group_by': 'tanggal:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_klinik_imunisasi" model="ir.actions.act_window">
+        <field name="name">Riwayat Imunisasi</field>
+        <field name="res_model">klinik.imunisasi</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="view_klinik_vaksin_list" model="ir.ui.view">
+        <field name="name">klinik.vaksin.list</field>
+        <field name="model">klinik.vaksin</field>
+        <field name="arch" type="xml">
+            <list string="Vaksin">
+                <field name="sequence" widget="handle"/>
+                <field name="kode"/>
+                <field name="name"/>
+                <field name="fungsi"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_klinik_vaksin_form" model="ir.ui.view">
+        <field name="name">klinik.vaksin.form</field>
+        <field name="model">klinik.vaksin</field>
+        <field name="arch" type="xml">
+            <form string="Vaksin">
+                <sheet>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <group>
+                        <field name="kode"/>
+                        <field name="fungsi"/>
+                        <field name="efek_samping"/>
+                    </group>
+                    <field name="jadwal_ids">
+                        <list editable="bottom">
+                            <field name="dosis_ke"/>
+                            <field name="usia_bulan"/>
+                            <field name="keterangan"/>
+                        </list>
+                    </field>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_klinik_vaksin" model="ir.actions.act_window">
+        <field name="name">Vaksin</field>
+        <field name="res_model">klinik.vaksin</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="view_klinik_jadwal_imunisasi_list" model="ir.ui.view">
+        <field name="name">klinik.jadwal.imunisasi.list</field>
+        <field name="model">klinik.jadwal.imunisasi</field>
+        <field name="arch" type="xml">
+            <list string="Jadwal Imunisasi" editable="bottom">
+                <field name="usia_bulan"/>
+                <field name="vaksin_id"/>
+                <field name="dosis_ke"/>
+                <field name="keterangan"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_klinik_jadwal_imunisasi" model="ir.actions.act_window">
+        <field name="name">Jadwal Imunisasi</field>
+        <field name="res_model">klinik.jadwal.imunisasi</field>
+        <field name="view_mode">list</field>
+    </record>
+</odoo>

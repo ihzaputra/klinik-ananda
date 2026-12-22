@@ -1,0 +1,123 @@
+from datetime import timedelta
+
+from dateutil.relativedelta import relativedelta
+
+from odoo import api, fields, models
+from odoo.exceptions import ValidationError
+
+
+class KlinikKehamilan(models.Model):
+    """Kartu Status ANC: satu record untuk satu episode kehamilan."""
+    _name = 'klinik.kehamilan'
+    _description = 'Kehamilan (Status ANC)'
+    _inherit = ['mail.thread']
+    _order = 'hpht desc, id desc'
+
+    name = fields.Char('Nomor', readonly=True, copy=False, default='Baru')
+    pasien_id = fields.Many2one('res.partner', 'Ibu', required=True, index=True, ondelete='restrict',
+                                domain=[('is_patient', '=', True), ('jenis_kelamin', '=', 'P')],
+                                tracking=True)
+    suami_id = fields.Many2one(related='pasien_id.pasangan_id', string='Suami')
+    umur_ibu = fields.Char(related='pasien_id.umur', string='Umur Ibu')
+    golongan_darah = fields.Selection(related='pasien_id.golongan_darah', readonly=False)
+    hpht = fields.Date('HPHT', required=True, tracking=True,
+                       help='Hari Pertama Haid Terakhir')
+    hpl = fields.Date('HPL', compute='_compute_hpl', store=True,
+                      help='Hari Perkiraan Lahir (rumus Naegele: HPHT + 280 hari)')
+    usia_kehamilan = fields.Char('Usia Kehamilan', compute='_compute_usia_kehamilan')
+    trimester = fields.Selection([('1', 'Trimester I'), ('2', 'Trimester II'), ('3', 'Trimester III')],
+                                 compute='_compute_usia_kehamilan')
+    gravida = fields.Integer('G (Gravida)', default=1)
+    para = fields.Integer('P (Para)')
+    abortus = fields.Integer('A (Abortus)')
+    anak_hidup = fields.Integer('Ah (Anak Hidup)')
+    anak_mati = fields.Integer('Am (Anak Mati)')
+    tinggi_badan = fields.Float('TB (cm)')
+    lila = fields.Float('LILA (cm)')
+    status_tt = fields.Selection([
+        ('t0', 'T0'), ('t1', 'T1'), ('t2', 'T2'), ('t3', 'T3'), ('t4', 'T4'), ('t5', 'T5'),
+    ], string='Status Imunisasi T')
+    riwayat_persalinan = fields.Text('Riwayat Persalinan Sebelumnya')
+    faktor_risiko = fields.Text('Faktor Risiko (catatan bidan)')
+    faktor_risiko_otomatis = fields.Text('Skrining Risiko Otomatis', compute='_compute_faktor_risiko', store=True)
+    risiko_tinggi = fields.Boolean('Risiko Tinggi', compute='_compute_faktor_risiko', store=True)
+    punya_buku_kia = fields.Boolean('Memiliki Buku KIA')
+    state = fields.Selection([
+        ('hamil', 'Hamil'),
+        ('bersalin', 'Sudah Bersalin'),
+        ('abortus', 'Abortus'),
+        ('dirujuk', 'Dirujuk'),
+    ], default='hamil', required=True, tracking=True, string='Status')
+    kunjungan_ids = fields.One2many('klinik.kunjungan', 'kehamilan_id', 'Kunjungan ANC')
+    jumlah_anc = fields.Integer('Jumlah Kunjungan ANC', compute='_compute_jumlah_anc', store=True)
+
+    @api.depends('hpht')
+    def _compute_hpl(self):
+        for rec in self:
+            rec.hpl = rec.hpht + timedelta(days=280) if rec.hpht else False
+
+    @api.depends('hpht', 'state')
+    def _compute_usia_kehamilan(self):
+        today = fields.Date.context_today(self)
+        for rec in self:
+            rec.usia_kehamilan = False
+            rec.trimester = False
+            if rec.hpht and rec.state == 'hamil':
+                minggu, hari = divmod((today - rec.hpht).days, 7)
+                rec.usia_kehamilan = f'{minggu} minggu {hari} hari'
+                rec.trimester = '1' if minggu < 14 else ('2' if minggu < 28 else '3')
+
+    @api.depends('pasien_id.tanggal_lahir', 'hpht', 'tinggi_badan', 'lila', 'gravida', 'abortus')
+    def _compute_faktor_risiko(self):
+        for rec in self:
+            catatan = []
+            lahir = rec.pasien_id.tanggal_lahir
+            if lahir and rec.hpht:
+                umur = relativedelta(rec.hpht, lahir).years
+                if umur < 20:
+                    catatan.append(f'Usia ibu terlalu muda ({umur} tahun, < 20 tahun)')
+                elif umur > 35:
+                    catatan.append(f'Usia ibu terlalu tua ({umur} tahun, > 35 tahun)')
+            if rec.tinggi_badan and rec.tinggi_badan < 145:
+                catatan.append(f'Tinggi badan < 145 cm ({rec.tinggi_badan:g} cm)')
+            if rec.lila and rec.lila < 23.5:
+                catatan.append(f'LILA < 23,5 cm, risiko Kurang Energi Kronis ({rec.lila:g} cm)')
+            if rec.gravida >= 4:
+                catatan.append(f'Kehamilan ke-{rec.gravida} (grande multigravida)')
+            if rec.abortus >= 2:
+                catatan.append(f'Riwayat abortus {rec.abortus} kali')
+            rec.faktor_risiko_otomatis = '\n'.join(catatan) or 'Tidak ditemukan faktor risiko dari data skrining.'
+            rec.risiko_tinggi = bool(catatan)
+
+    @api.depends('kunjungan_ids.state')
+    def _compute_jumlah_anc(self):
+        for rec in self:
+            rec.jumlah_anc = len(rec.kunjungan_ids.filtered(lambda k: k.state == 'selesai'))
+
+    @api.constrains('hpht')
+    def _check_hpht(self):
+        today = fields.Date.context_today(self)
+        for rec in self:
+            if rec.hpht > today:
+                raise ValidationError('HPHT tidak boleh melebihi tanggal hari ini.')
+            if (today - rec.hpht).days > 310 and rec.state == 'hamil':
+                raise ValidationError('HPHT lebih dari 44 minggu yang lalu; periksa kembali tanggalnya.')
+
+    @api.constrains('pasien_id', 'state')
+    def _check_satu_kehamilan_aktif(self):
+        for rec in self.filtered(lambda r: r.state == 'hamil'):
+            aktif = self.search_count([
+                ('pasien_id', '=', rec.pasien_id.id), ('state', '=', 'hamil'), ('id', '!=', rec.id)])
+            if aktif:
+                raise ValidationError(f'{rec.pasien_id.name} masih memiliki kehamilan yang aktif.')
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        for vals in vals_list:
+            if vals.get('name', 'Baru') == 'Baru':
+                vals['name'] = self.env['ir.sequence'].next_by_code('klinik.kehamilan') or 'Baru'
+        return super().create(vals_list)
+
+    def _compute_display_name(self):
+        for rec in self:
+            rec.display_name = f'{rec.name} - {rec.pasien_id.name or ""}'

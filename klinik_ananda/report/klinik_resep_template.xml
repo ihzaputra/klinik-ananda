@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="report_klinik_resep">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="resep">
+                <t t-call="web.external_layout">
+                    <div class="page" style="font-size: 13px; font-family: Arial, Helvetica, sans-serif;">
+                        <t t-set="oleh_dokter" t-value="resep.penulis_id.jenis_tenaga == 'dokter'"/>
+                        <h4 class="text-center" t-if="oleh_dokter">RESEP</h4>
+                        <h4 class="text-center" t-else="">PEMBERIAN OBAT OLEH BIDAN</h4>
+                        <table class="table table-borderless table-sm mb-2">
+                            <tr>
+                                <td style="width: 20%;">No. Resep</td><td>: <span t-field="resep.name"/></td>
+                                <td style="width: 20%;">Tanggal</td><td>: <span t-field="resep.tanggal" t-options="{'widget': 'date'}"/></td>
+                            </tr>
+                            <tr>
+                                <td>Penulis</td><td>: <span t-field="resep.penulis_id.name"/></td>
+                                <td>No. SIP</td><td>: <span t-esc="resep.penulis_id.no_sip or '-'"/></td>
+                            </tr>
+                        </table>
+                        <hr/>
+                        <t t-foreach="resep.line_ids" t-as="line">
+                            <div class="mb-3">
+                                <div>
+                                    <strong>R/</strong>
+                                    <span class="ms-2" t-field="line.nama_obat"/>
+                                    <span class="float-end">No. <span t-esc="'%g' % line.jumlah"/> <span t-field="line.uom_id.name"/></span>
+                                </div>
+                                <div class="ms-4"><em><span t-field="line.signa_latin"/></em></div>
+                                <div class="ms-4 text-muted"><span t-field="line.signa"/>
+                                    <t t-if="line.catatan"> — <span t-field="line.catatan"/></t></div>
+                            </div>
+                        </t>
+                        <hr/>
+                        <table class="table table-borderless table-sm">
+                            <tr><td style="width: 20%;">Pro</td><td>: <span t-field="resep.pasien_id.name"/> (<span t-field="resep.no_rm"/>)</td></tr>
+                            <tr><td>Umur / BB</td><td>: <span t-esc="resep.umur or '-'"/> / <span t-esc="resep.berat_badan and ('%g kg' % resep.berat_badan) or '-'"/></td></tr>
+                            <tr><td>Alamat</td><td>: <span t-esc="resep.pasien_id.street or '-'"/></td></tr>
+                            <tr t-if="resep.alergi"><td>Alergi</td><td>: <strong t-field="resep.alergi"/></td></tr>
+                        </table>
+                        <div class="row mt-4">
+                            <div class="col-7"/>
+                            <div class="col-5 text-center">
+                                <div t-if="oleh_dokter">Dokter Penulis Resep,</div>
+                                <div t-else="">Bidan,</div>
+                                <div style="height: 60px;"/>
+                                <div>( <span t-field="resep.penulis_id.name"/> )</div>
+                            </div>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

@@ -1,0 +1,519 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- Satuan obat (setara 1 Unit) -->
+    <record id="uom_tablet" model="uom.uom">
+        <field name="name">Tablet</field>
+        <field name="relative_factor" eval="1.0"/>
+        <field name="relative_uom_id" ref="uom.product_uom_unit"/>
+    </record>
+    <record id="uom_kapsul" model="uom.uom">
+        <field name="name">Kapsul</field>
+        <field name="relative_factor" eval="1.0"/>
+        <field name="relative_uom_id" ref="uom.product_uom_unit"/>
+    </record>
+    <record id="uom_botol" model="uom.uom">
+        <field name="name">Botol</field>
+        <field name="relative_factor" eval="1.0"/>
+        <field name="relative_uom_id" ref="uom.product_uom_unit"/>
+    </record>
+    <record id="uom_sachet" model="uom.uom">
+        <field name="name">Sachet</field>
+        <field name="relative_factor" eval="1.0"/>
+        <field name="relative_uom_id" ref="uom.product_uom_unit"/>
+    </record>
+    <record id="uom_tube" model="uom.uom">
+        <field name="name">Tube</field>
+        <field name="relative_factor" eval="1.0"/>
+        <field name="relative_uom_id" ref="uom.product_uom_unit"/>
+    </record>
+    <record id="uom_vial" model="uom.uom">
+        <field name="name">Vial</field>
+        <field name="relative_factor" eval="1.0"/>
+        <field name="relative_uom_id" ref="uom.product_uom_unit"/>
+    </record>
+    <record id="uom_strip" model="uom.uom">
+        <field name="name">Strip</field>
+        <field name="relative_factor" eval="1.0"/>
+        <field name="relative_uom_id" ref="uom.product_uom_unit"/>
+    </record>
+
+    <!-- Atribut varian: kekuatan sediaan -->
+    <record id="attr_kekuatan" model="product.attribute">
+        <field name="name">Kekuatan</field>
+        <field name="create_variant">always</field>
+        <field name="display_type">radio</field>
+    </record>
+    <record id="kekuatan_500mg" model="product.attribute.value">
+        <field name="name">500 mg</field>
+        <field name="attribute_id" ref="attr_kekuatan"/>
+        <field name="sequence">1</field>
+    </record>
+    <record id="kekuatan_650mg" model="product.attribute.value">
+        <field name="name">650 mg</field>
+        <field name="attribute_id" ref="attr_kekuatan"/>
+        <field name="sequence">2</field>
+    </record>
+    <record id="kekuatan_120mg5ml" model="product.attribute.value">
+        <field name="name">120 mg/5 mL</field>
+        <field name="attribute_id" ref="attr_kekuatan"/>
+        <field name="sequence">3</field>
+    </record>
+    <record id="kekuatan_250mg5ml" model="product.attribute.value">
+        <field name="name">250 mg/5 mL</field>
+        <field name="attribute_id" ref="attr_kekuatan"/>
+        <field name="sequence">4</field>
+    </record>
+    <record id="kekuatan_250mg" model="product.attribute.value">
+        <field name="name">250 mg</field>
+        <field name="attribute_id" ref="attr_kekuatan"/>
+        <field name="sequence">5</field>
+    </record>
+    <record id="kekuatan_125mg5ml" model="product.attribute.value">
+        <field name="name">125 mg/5 mL</field>
+        <field name="attribute_id" ref="attr_kekuatan"/>
+        <field name="sequence">6</field>
+    </record>
+    <record id="kekuatan_fe60fol04" model="product.attribute.value">
+        <field name="name">60 mg + 0,4 mg</field>
+        <field name="attribute_id" ref="attr_kekuatan"/>
+        <field name="sequence">7</field>
+    </record>
+    <record id="kekuatan_10mg" model="product.attribute.value">
+        <field name="name">10 mg</field>
+        <field name="attribute_id" ref="attr_kekuatan"/>
+        <field name="sequence">8</field>
+    </record>
+    <record id="kekuatan_25mg" model="product.attribute.value">
+        <field name="name">25 mg</field>
+        <field name="attribute_id" ref="attr_kekuatan"/>
+        <field name="sequence">9</field>
+    </record>
+    <record id="kekuatan_200mg200mg" model="product.attribute.value">
+        <field name="name">200 mg/200 mg</field>
+        <field name="attribute_id" ref="attr_kekuatan"/>
+        <field name="sequence">10</field>
+    </record>
+    <record id="kekuatan_200ml" model="product.attribute.value">
+        <field name="name">200 mL</field>
+        <field name="attribute_id" ref="attr_kekuatan"/>
+        <field name="sequence">11</field>
+    </record>
+    <record id="kekuatan_20mg" model="product.attribute.value">
+        <field name="name">20 mg</field>
+        <field name="attribute_id" ref="attr_kekuatan"/>
+        <field name="sequence">12</field>
+    </record>
+    <record id="kekuatan_4mg" model="product.attribute.value">
+        <field name="name">4 mg</field>
+        <field name="attribute_id" ref="attr_kekuatan"/>
+        <field name="sequence">13</field>
+    </record>
+    <record id="kekuatan_30mg" model="product.attribute.value">
+        <field name="name">30 mg</field>
+        <field name="attribute_id" ref="attr_kekuatan"/>
+        <field name="sequence">14</field>
+    </record>
+    <record id="kekuatan_15mg5ml" model="product.attribute.value">
+        <field name="name">15 mg/5 mL</field>
+        <field name="attribute_id" ref="attr_kekuatan"/>
+        <field name="sequence">15</field>
+    </record>
+    <record id="kekuatan_0125mg" model="product.attribute.value">
+        <field name="name">0,125 mg</field>
+        <field name="attribute_id" ref="attr_kekuatan"/>
+        <field name="sequence">16</field>
+    </record>
+    <record id="kekuatan_200000iu" model="product.attribute.value">
+        <field name="name">200.000 IU</field>
+        <field name="attribute_id" ref="attr_kekuatan"/>
+        <field name="sequence">17</field>
+    </record>
+    <record id="kekuatan_01persen" model="product.attribute.value">
+        <field name="name">0,1%</field>
+        <field name="attribute_id" ref="attr_kekuatan"/>
+        <field name="sequence">18</field>
+    </record>
+    <record id="kekuatan_150mgml" model="product.attribute.value">
+        <field name="name">150 mg/mL</field>
+        <field name="attribute_id" ref="attr_kekuatan"/>
+        <field name="sequence">19</field>
+    </record>
+    <record id="kekuatan_25mg5mg" model="product.attribute.value">
+        <field name="name">25 mg + 5 mg</field>
+        <field name="attribute_id" ref="attr_kekuatan"/>
+        <field name="sequence">20</field>
+    </record>
+    <record id="kekuatan_015mg003mg" model="product.attribute.value">
+        <field name="name">0,15 mg + 0,03 mg</field>
+        <field name="attribute_id" ref="attr_kekuatan"/>
+        <field name="sequence">21</field>
+    </record>
+
+    <!-- Master obat: satu template = zat aktif + bentuk sediaan; kekuatan sebagai varian -->
+    <record id="obat_paracetamol_tab" model="product.template">
+        <field name="name">Paracetamol Tablet</field>
+        <field name="is_obat" eval="True"/>
+        <field name="type">consu</field>
+        <field name="is_storable" eval="True"/>
+        <field name="zat_aktif">Paracetamol</field>
+        <field name="bentuk_sediaan">tablet</field>
+        <field name="golongan_obat">bebas</field>
+        <field name="satuan_dosis">tablet</field>
+        <field name="isi_per_kemasan" eval="0"/>
+        <field name="uom_id" ref="uom_tablet"/>
+        <field name="list_price" eval="500"/>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="True"/>
+        <field name="taxes_id" eval="[Command.clear()]"/>
+        <field name="supplier_taxes_id" eval="[Command.clear()]"/>
+        <field name="attribute_line_ids" eval="[Command.create({'attribute_id': ref('attr_kekuatan'), 'value_ids': [Command.set([ref('kekuatan_500mg'), ref('kekuatan_650mg')])]})]"/>
+    </record>
+    <record id="obat_paracetamol_syr" model="product.template">
+        <field name="name">Paracetamol Sirup</field>
+        <field name="is_obat" eval="True"/>
+        <field name="type">consu</field>
+        <field name="is_storable" eval="True"/>
+        <field name="zat_aktif">Paracetamol</field>
+        <field name="bentuk_sediaan">sirup</field>
+        <field name="golongan_obat">bebas</field>
+        <field name="satuan_dosis">ml</field>
+        <field name="isi_per_kemasan" eval="60"/>
+        <field name="uom_id" ref="uom_botol"/>
+        <field name="list_price" eval="12000"/>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="True"/>
+        <field name="taxes_id" eval="[Command.clear()]"/>
+        <field name="supplier_taxes_id" eval="[Command.clear()]"/>
+        <field name="attribute_line_ids" eval="[Command.create({'attribute_id': ref('attr_kekuatan'), 'value_ids': [Command.set([ref('kekuatan_120mg5ml'), ref('kekuatan_250mg5ml')])]})]"/>
+    </record>
+    <record id="obat_amoxicillin_kap" model="product.template">
+        <field name="name">Amoxicillin Kapsul</field>
+        <field name="is_obat" eval="True"/>
+        <field name="type">consu</field>
+        <field name="is_storable" eval="True"/>
+        <field name="zat_aktif">Amoxicillin</field>
+        <field name="bentuk_sediaan">kapsul</field>
+        <field name="golongan_obat">keras</field>
+        <field name="satuan_dosis">kapsul</field>
+        <field name="isi_per_kemasan" eval="0"/>
+        <field name="uom_id" ref="uom_kapsul"/>
+        <field name="list_price" eval="700"/>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="True"/>
+        <field name="taxes_id" eval="[Command.clear()]"/>
+        <field name="supplier_taxes_id" eval="[Command.clear()]"/>
+        <field name="attribute_line_ids" eval="[Command.create({'attribute_id': ref('attr_kekuatan'), 'value_ids': [Command.set([ref('kekuatan_250mg'), ref('kekuatan_500mg')])]})]"/>
+    </record>
+    <record id="obat_amoxicillin_syr" model="product.template">
+        <field name="name">Amoxicillin Sirup Kering</field>
+        <field name="is_obat" eval="True"/>
+        <field name="type">consu</field>
+        <field name="is_storable" eval="True"/>
+        <field name="zat_aktif">Amoxicillin</field>
+        <field name="bentuk_sediaan">suspensi</field>
+        <field name="golongan_obat">keras</field>
+        <field name="satuan_dosis">ml</field>
+        <field name="isi_per_kemasan" eval="60"/>
+        <field name="uom_id" ref="uom_botol"/>
+        <field name="list_price" eval="15000"/>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="True"/>
+        <field name="taxes_id" eval="[Command.clear()]"/>
+        <field name="supplier_taxes_id" eval="[Command.clear()]"/>
+        <field name="attribute_line_ids" eval="[Command.create({'attribute_id': ref('attr_kekuatan'), 'value_ids': [Command.set([ref('kekuatan_125mg5ml')])]})]"/>
+    </record>
+    <record id="obat_asam_mefenamat" model="product.template">
+        <field name="name">Asam Mefenamat Tablet</field>
+        <field name="is_obat" eval="True"/>
+        <field name="type">consu</field>
+        <field name="is_storable" eval="True"/>
+        <field name="zat_aktif">Asam Mefenamat</field>
+        <field name="bentuk_sediaan">tablet</field>
+        <field name="golongan_obat">keras</field>
+        <field name="satuan_dosis">tablet</field>
+        <field name="isi_per_kemasan" eval="0"/>
+        <field name="uom_id" ref="uom_tablet"/>
+        <field name="list_price" eval="600"/>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="True"/>
+        <field name="taxes_id" eval="[Command.clear()]"/>
+        <field name="supplier_taxes_id" eval="[Command.clear()]"/>
+        <field name="attribute_line_ids" eval="[Command.create({'attribute_id': ref('attr_kekuatan'), 'value_ids': [Command.set([ref('kekuatan_500mg')])]})]"/>
+    </record>
+    <record id="obat_ttd" model="product.template">
+        <field name="name">Tablet Tambah Darah</field>
+        <field name="kewenangan_bidan" eval="True"/>
+        <field name="is_obat" eval="True"/>
+        <field name="type">consu</field>
+        <field name="is_storable" eval="True"/>
+        <field name="zat_aktif">Ferro Sulfat + Asam Folat</field>
+        <field name="bentuk_sediaan">tablet</field>
+        <field name="golongan_obat">bebas_terbatas</field>
+        <field name="satuan_dosis">tablet</field>
+        <field name="isi_per_kemasan" eval="0"/>
+        <field name="uom_id" ref="uom_tablet"/>
+        <field name="list_price" eval="400"/>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="True"/>
+        <field name="taxes_id" eval="[Command.clear()]"/>
+        <field name="supplier_taxes_id" eval="[Command.clear()]"/>
+        <field name="attribute_line_ids" eval="[Command.create({'attribute_id': ref('attr_kekuatan'), 'value_ids': [Command.set([ref('kekuatan_fe60fol04')])]})]"/>
+    </record>
+    <record id="obat_kalsium" model="product.template">
+        <field name="name">Kalsium Laktat Tablet</field>
+        <field name="is_obat" eval="True"/>
+        <field name="type">consu</field>
+        <field name="is_storable" eval="True"/>
+        <field name="zat_aktif">Kalsium Laktat</field>
+        <field name="bentuk_sediaan">tablet</field>
+        <field name="golongan_obat">bebas</field>
+        <field name="satuan_dosis">tablet</field>
+        <field name="isi_per_kemasan" eval="0"/>
+        <field name="uom_id" ref="uom_tablet"/>
+        <field name="list_price" eval="300"/>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="True"/>
+        <field name="taxes_id" eval="[Command.clear()]"/>
+        <field name="supplier_taxes_id" eval="[Command.clear()]"/>
+        <field name="attribute_line_ids" eval="[Command.create({'attribute_id': ref('attr_kekuatan'), 'value_ids': [Command.set([ref('kekuatan_500mg')])]})]"/>
+    </record>
+    <record id="obat_vit_b6" model="product.template">
+        <field name="name">Vitamin B6 Tablet</field>
+        <field name="is_obat" eval="True"/>
+        <field name="type">consu</field>
+        <field name="is_storable" eval="True"/>
+        <field name="zat_aktif">Piridoksin</field>
+        <field name="bentuk_sediaan">tablet</field>
+        <field name="golongan_obat">bebas</field>
+        <field name="satuan_dosis">tablet</field>
+        <field name="isi_per_kemasan" eval="0"/>
+        <field name="uom_id" ref="uom_tablet"/>
+        <field name="list_price" eval="250"/>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="True"/>
+        <field name="taxes_id" eval="[Command.clear()]"/>
+        <field name="supplier_taxes_id" eval="[Command.clear()]"/>
+        <field name="attribute_line_ids" eval="[Command.create({'attribute_id': ref('attr_kekuatan'), 'value_ids': [Command.set([ref('kekuatan_10mg'), ref('kekuatan_25mg')])]})]"/>
+    </record>
+    <record id="obat_antasida" model="product.template">
+        <field name="name">Antasida DOEN Tablet Kunyah</field>
+        <field name="is_obat" eval="True"/>
+        <field name="type">consu</field>
+        <field name="is_storable" eval="True"/>
+        <field name="zat_aktif">Aluminium Hidroksida + Magnesium Hidroksida</field>
+        <field name="bentuk_sediaan">tablet</field>
+        <field name="golongan_obat">bebas</field>
+        <field name="satuan_dosis">tablet</field>
+        <field name="isi_per_kemasan" eval="0"/>
+        <field name="uom_id" ref="uom_tablet"/>
+        <field name="list_price" eval="300"/>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="True"/>
+        <field name="taxes_id" eval="[Command.clear()]"/>
+        <field name="supplier_taxes_id" eval="[Command.clear()]"/>
+        <field name="attribute_line_ids" eval="[Command.create({'attribute_id': ref('attr_kekuatan'), 'value_ids': [Command.set([ref('kekuatan_200mg200mg')])]})]"/>
+    </record>
+    <record id="obat_oralit" model="product.template">
+        <field name="name">Oralit Serbuk</field>
+        <field name="is_obat" eval="True"/>
+        <field name="type">consu</field>
+        <field name="is_storable" eval="True"/>
+        <field name="zat_aktif">Oralit</field>
+        <field name="bentuk_sediaan">serbuk</field>
+        <field name="golongan_obat">bebas</field>
+        <field name="satuan_dosis">sachet</field>
+        <field name="isi_per_kemasan" eval="0"/>
+        <field name="uom_id" ref="uom_sachet"/>
+        <field name="list_price" eval="1000"/>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="True"/>
+        <field name="taxes_id" eval="[Command.clear()]"/>
+        <field name="supplier_taxes_id" eval="[Command.clear()]"/>
+        <field name="attribute_line_ids" eval="[Command.create({'attribute_id': ref('attr_kekuatan'), 'value_ids': [Command.set([ref('kekuatan_200ml')])]})]"/>
+    </record>
+    <record id="obat_zinc" model="product.template">
+        <field name="name">Zinc Tablet Dispersibel</field>
+        <field name="is_obat" eval="True"/>
+        <field name="type">consu</field>
+        <field name="is_storable" eval="True"/>
+        <field name="zat_aktif">Zinc Sulfat</field>
+        <field name="bentuk_sediaan">tablet</field>
+        <field name="golongan_obat">bebas_terbatas</field>
+        <field name="satuan_dosis">tablet</field>
+        <field name="isi_per_kemasan" eval="0"/>
+        <field name="uom_id" ref="uom_tablet"/>
+        <field name="list_price" eval="800"/>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="True"/>
+        <field name="taxes_id" eval="[Command.clear()]"/>
+        <field name="supplier_taxes_id" eval="[Command.clear()]"/>
+        <field name="attribute_line_ids" eval="[Command.create({'attribute_id': ref('attr_kekuatan'), 'value_ids': [Command.set([ref('kekuatan_20mg')])]})]"/>
+    </record>
+    <record id="obat_ctm" model="product.template">
+        <field name="name">CTM Tablet</field>
+        <field name="is_obat" eval="True"/>
+        <field name="type">consu</field>
+        <field name="is_storable" eval="True"/>
+        <field name="zat_aktif">Klorfeniramin Maleat</field>
+        <field name="bentuk_sediaan">tablet</field>
+        <field name="golongan_obat">bebas_terbatas</field>
+        <field name="satuan_dosis">tablet</field>
+        <field name="isi_per_kemasan" eval="0"/>
+        <field name="uom_id" ref="uom_tablet"/>
+        <field name="list_price" eval="200"/>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="True"/>
+        <field name="taxes_id" eval="[Command.clear()]"/>
+        <field name="supplier_taxes_id" eval="[Command.clear()]"/>
+        <field name="attribute_line_ids" eval="[Command.create({'attribute_id': ref('attr_kekuatan'), 'value_ids': [Command.set([ref('kekuatan_4mg')])]})]"/>
+    </record>
+    <record id="obat_ambroxol_tab" model="product.template">
+        <field name="name">Ambroxol Tablet</field>
+        <field name="is_obat" eval="True"/>
+        <field name="type">consu</field>
+        <field name="is_storable" eval="True"/>
+        <field name="zat_aktif">Ambroxol</field>
+        <field name="bentuk_sediaan">tablet</field>
+        <field name="golongan_obat">keras</field>
+        <field name="satuan_dosis">tablet</field>
+        <field name="isi_per_kemasan" eval="0"/>
+        <field name="uom_id" ref="uom_tablet"/>
+        <field name="list_price" eval="400"/>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="True"/>
+        <field name="taxes_id" eval="[Command.clear()]"/>
+        <field name="supplier_taxes_id" eval="[Command.clear()]"/>
+        <field name="attribute_line_ids" eval="[Command.create({'attribute_id': ref('attr_kekuatan'), 'value_ids': [Command.set([ref('kekuatan_30mg')])]})]"/>
+    </record>
+    <record id="obat_ambroxol_syr" model="product.template">
+        <field name="name">Ambroxol Sirup</field>
+        <field name="is_obat" eval="True"/>
+        <field name="type">consu</field>
+        <field name="is_storable" eval="True"/>
+        <field name="zat_aktif">Ambroxol</field>
+        <field name="bentuk_sediaan">sirup</field>
+        <field name="golongan_obat">keras</field>
+        <field name="satuan_dosis">ml</field>
+        <field name="isi_per_kemasan" eval="60"/>
+        <field name="uom_id" ref="uom_botol"/>
+        <field name="list_price" eval="14000"/>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="True"/>
+        <field name="taxes_id" eval="[Command.clear()]"/>
+        <field name="supplier_taxes_id" eval="[Command.clear()]"/>
+        <field name="attribute_line_ids" eval="[Command.create({'attribute_id': ref('attr_kekuatan'), 'value_ids': [Command.set([ref('kekuatan_15mg5ml')])]})]"/>
+    </record>
+    <record id="obat_metilergometrin" model="product.template">
+        <field name="name">Metilergometrin Tablet</field>
+        <field name="kewenangan_bidan" eval="True"/>
+        <field name="is_obat" eval="True"/>
+        <field name="type">consu</field>
+        <field name="is_storable" eval="True"/>
+        <field name="zat_aktif">Metilergometrin Maleat</field>
+        <field name="bentuk_sediaan">tablet</field>
+        <field name="golongan_obat">keras</field>
+        <field name="satuan_dosis">tablet</field>
+        <field name="isi_per_kemasan" eval="0"/>
+        <field name="uom_id" ref="uom_tablet"/>
+        <field name="list_price" eval="1500"/>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="True"/>
+        <field name="taxes_id" eval="[Command.clear()]"/>
+        <field name="supplier_taxes_id" eval="[Command.clear()]"/>
+        <field name="attribute_line_ids" eval="[Command.create({'attribute_id': ref('attr_kekuatan'), 'value_ids': [Command.set([ref('kekuatan_0125mg')])]})]"/>
+    </record>
+    <record id="obat_vit_a" model="product.template">
+        <field name="name">Vitamin A Kapsul</field>
+        <field name="kewenangan_bidan" eval="True"/>
+        <field name="is_obat" eval="True"/>
+        <field name="type">consu</field>
+        <field name="is_storable" eval="True"/>
+        <field name="zat_aktif">Retinol (Vitamin A)</field>
+        <field name="bentuk_sediaan">kapsul</field>
+        <field name="golongan_obat">bebas</field>
+        <field name="satuan_dosis">kapsul</field>
+        <field name="isi_per_kemasan" eval="0"/>
+        <field name="uom_id" ref="uom_kapsul"/>
+        <field name="list_price" eval="1500"/>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="True"/>
+        <field name="taxes_id" eval="[Command.clear()]"/>
+        <field name="supplier_taxes_id" eval="[Command.clear()]"/>
+        <field name="attribute_line_ids" eval="[Command.create({'attribute_id': ref('attr_kekuatan'), 'value_ids': [Command.set([ref('kekuatan_200000iu')])]})]"/>
+    </record>
+    <record id="obat_gentamicin" model="product.template">
+        <field name="name">Gentamisin Salep Kulit</field>
+        <field name="is_obat" eval="True"/>
+        <field name="type">consu</field>
+        <field name="is_storable" eval="True"/>
+        <field name="zat_aktif">Gentamisin</field>
+        <field name="bentuk_sediaan">salep</field>
+        <field name="golongan_obat">keras</field>
+        <field name="satuan_dosis">oles</field>
+        <field name="isi_per_kemasan" eval="0"/>
+        <field name="uom_id" ref="uom_tube"/>
+        <field name="list_price" eval="9000"/>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="True"/>
+        <field name="taxes_id" eval="[Command.clear()]"/>
+        <field name="supplier_taxes_id" eval="[Command.clear()]"/>
+        <field name="attribute_line_ids" eval="[Command.create({'attribute_id': ref('attr_kekuatan'), 'value_ids': [Command.set([ref('kekuatan_01persen')])]})]"/>
+    </record>
+    <record id="obat_mpa_inj" model="product.template">
+        <field name="name">Medroksiprogesteron Asetat Injeksi (KB 3 Bulan)</field>
+        <field name="kewenangan_bidan" eval="True"/>
+        <field name="is_obat" eval="True"/>
+        <field name="type">consu</field>
+        <field name="is_storable" eval="True"/>
+        <field name="zat_aktif">Medroksiprogesteron Asetat</field>
+        <field name="bentuk_sediaan">injeksi</field>
+        <field name="golongan_obat">keras</field>
+        <field name="satuan_dosis">ampul</field>
+        <field name="isi_per_kemasan" eval="0"/>
+        <field name="uom_id" ref="uom_vial"/>
+        <field name="list_price" eval="15000"/>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="True"/>
+        <field name="taxes_id" eval="[Command.clear()]"/>
+        <field name="supplier_taxes_id" eval="[Command.clear()]"/>
+        <field name="attribute_line_ids" eval="[Command.create({'attribute_id': ref('attr_kekuatan'), 'value_ids': [Command.set([ref('kekuatan_150mgml')])]})]"/>
+    </record>
+    <record id="obat_cyclofem_inj" model="product.template">
+        <field name="name">Kontrasepsi Suntik Kombinasi (KB 1 Bulan)</field>
+        <field name="kewenangan_bidan" eval="True"/>
+        <field name="is_obat" eval="True"/>
+        <field name="type">consu</field>
+        <field name="is_storable" eval="True"/>
+        <field name="zat_aktif">Medroksiprogesteron Asetat + Estradiol Sipionat</field>
+        <field name="bentuk_sediaan">injeksi</field>
+        <field name="golongan_obat">keras</field>
+        <field name="satuan_dosis">ampul</field>
+        <field name="isi_per_kemasan" eval="0"/>
+        <field name="uom_id" ref="uom_vial"/>
+        <field name="list_price" eval="15000"/>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="True"/>
+        <field name="taxes_id" eval="[Command.clear()]"/>
+        <field name="supplier_taxes_id" eval="[Command.clear()]"/>
+        <field name="attribute_line_ids" eval="[Command.create({'attribute_id': ref('attr_kekuatan'), 'value_ids': [Command.set([ref('kekuatan_25mg5mg')])]})]"/>
+    </record>
+    <record id="obat_pil_kb" model="product.template">
+        <field name="name">Pil KB Kombinasi</field>
+        <field name="kewenangan_bidan" eval="True"/>
+        <field name="is_obat" eval="True"/>
+        <field name="type">consu</field>
+        <field name="is_storable" eval="True"/>
+        <field name="zat_aktif">Levonorgestrel + Etinilestradiol</field>
+        <field name="bentuk_sediaan">tablet</field>
+        <field name="golongan_obat">keras</field>
+        <field name="satuan_dosis">tablet</field>
+        <field name="isi_per_kemasan" eval="0"/>
+        <field name="uom_id" ref="uom_strip"/>
+        <field name="list_price" eval="8000"/>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="True"/>
+        <field name="taxes_id" eval="[Command.clear()]"/>
+        <field name="supplier_taxes_id" eval="[Command.clear()]"/>
+        <field name="attribute_line_ids" eval="[Command.create({'attribute_id': ref('attr_kekuatan'), 'value_ids': [Command.set([ref('kekuatan_015mg003mg')])]})]"/>
+    </record>
+</odoo>

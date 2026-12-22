@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_klinik_diagnosa_list" model="ir.ui.view">
+        <field name="name">klinik.diagnosa.list</field>
+        <field name="model">klinik.diagnosa</field>
+        <field name="arch" type="xml">
+            <list string="Diagnosis ICD-10" editable="bottom">
+                <field name="kode"/>
+                <field name="name"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_klinik_diagnosa_search" model="ir.ui.view">
+        <field name="name">klinik.diagnosa.search</field>
+        <field name="model">klinik.diagnosa</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="kode"/>
+                <field name="name"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_klinik_diagnosa" model="ir.actions.act_window">
+        <field name="name">Diagnosis ICD-10</field>
+        <field name="res_model">klinik.diagnosa</field>
+        <field name="view_mode">list</field>
+    </record>
+</odoo>

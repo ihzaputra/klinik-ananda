@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- Vaksin imunisasi rutin bayi dan baduta (program nasional) -->
+    <record id="vaksin_hb0" model="klinik.vaksin">
+        <field name="name">Hepatitis B (HB-0)</field>
+        <field name="kode">HB0</field>
+        <field name="sequence">1</field>
+        <field name="fungsi">Pencegahan terhadap penyakit Hepatitis B.</field>
+        <field name="efek_samping">Umumnya tidak ada efek samping.</field>
+    </record>
+    <record id="vaksin_bcg" model="klinik.vaksin">
+        <field name="name">BCG</field>
+        <field name="kode">BCG</field>
+        <field name="sequence">2</field>
+        <field name="fungsi">Pencegahan terhadap penyakit TBC, infeksi serius yang umumnya menyerang paru-paru.</field>
+        <field name="efek_samping">Timbul nanah/koreng di tempat penyuntikan 1-3 bulan setelah pemberian.</field>
+    </record>
+    <record id="vaksin_opv" model="klinik.vaksin">
+        <field name="name">Polio Tetes (bOPV)</field>
+        <field name="kode">OPV</field>
+        <field name="sequence">3</field>
+        <field name="fungsi">Pencegahan terhadap penyakit polio.</field>
+        <field name="efek_samping">Umumnya tidak ada efek samping.</field>
+    </record>
+    <record id="vaksin_pentabio" model="klinik.vaksin">
+        <field name="name">DPT-HB-Hib (Pentabio)</field>
+        <field name="kode">PENTA</field>
+        <field name="sequence">4</field>
+        <field name="fungsi">Pencegahan difteri, tetanus, pertusis (batuk rejan), hepatitis B dan infeksi Haemophilus influenzae tipe B secara simultan.</field>
+        <field name="efek_samping">Demam, bengkak dan/atau kemerahan pada area sekitar suntikan.</field>
+    </record>
+    <record id="vaksin_pcv" model="klinik.vaksin">
+        <field name="name">PCV (Pneumokokus Konjugasi)</field>
+        <field name="kode">PCV</field>
+        <field name="sequence">5</field>
+        <field name="fungsi">Pencegahan pneumonia dan infeksi pneumokokus.</field>
+        <field name="efek_samping">Demam ringan, kemerahan atau nyeri di tempat suntikan.</field>
+    </record>
+    <record id="vaksin_rv" model="klinik.vaksin">
+        <field name="name">Rotavirus (RV)</field>
+        <field name="kode">RV</field>
+        <field name="sequence">6</field>
+        <field name="fungsi">Pencegahan diare berat akibat infeksi rotavirus.</field>
+        <field name="efek_samping">Umumnya ringan, dapat berupa rewel atau diare ringan.</field>
+    </record>
+    <record id="vaksin_ipv" model="klinik.vaksin">
+        <field name="name">Polio Suntik (IPV)</field>
+        <field name="kode">IPV</field>
+        <field name="sequence">7</field>
+        <field name="fungsi">Pencegahan terhadap penyakit polio.</field>
+        <field name="efek_samping">Umumnya tidak ada efek samping; dapat timbul nyeri di tempat suntikan.</field>
+    </record>
+    <record id="vaksin_mr" model="klinik.vaksin">
+        <field name="name">Campak-Rubela (MR)</field>
+        <field name="kode">MR</field>
+        <field name="sequence">8</field>
+        <field name="fungsi">Pencegahan penyakit campak dan rubela (campak Jerman).</field>
+        <field name="efek_samping">Umumnya tidak berarti; dapat berupa demam ringan, ruam kulit atau nyeri di bekas suntikan.</field>
+    </record>
+
+    <!-- Jadwal pemberian (usia dalam bulan) -->
+    <record id="jadwal_hb0" model="klinik.jadwal.imunisasi">
+        <field name="vaksin_id" ref="vaksin_hb0"/><field name="dosis_ke">1</field><field name="usia_bulan">0</field>
+        <field name="sequence">1</field><field name="keterangan">Diberikan &lt; 24 jam setelah lahir</field>
+    </record>
+    <record id="jadwal_bcg" model="klinik.jadwal.imunisasi">
+        <field name="vaksin_id" ref="vaksin_bcg"/><field name="dosis_ke">1</field><field name="usia_bulan">1</field>
+        <field name="sequence">2</field>
+    </record>
+    <record id="jadwal_opv1" model="klinik.jadwal.imunisasi">
+        <field name="vaksin_id" ref="vaksin_opv"/><field name="dosis_ke">1</field><field name="usia_bulan">1</field>
+        <field name="sequence">3</field>
+    </record>
+    <record id="jadwal_penta1" model="klinik.jadwal.imunisasi">
+        <field name="vaksin_id" ref="vaksin_pentabio"/><field name="dosis_ke">1</field><field name="usia_bulan">2</field>
+        <field name="sequence">4</field>
+    </record>
+    <record id="jadwal_opv2" model="klinik.jadwal.imunisasi">
+        <field name="vaksin_id" ref="vaksin_opv"/><field name="dosis_ke">2</field><field name="usia_bulan">2</field>
+        <field name="sequence">5</field>
+    </record>
+    <record id="jadwal_pcv1" model="klinik.jadwal.imunisasi">
+        <field name="vaksin_id" ref="vaksin_pcv"/><field name="dosis_ke">1</field><field name="usia_bulan">2</field>
+        <field name="sequence">6</field>
+    </record>
+    <record id="jadwal_rv1" model="klinik.jadwal.imunisasi">
+        <field name="vaksin_id" ref="vaksin_rv"/><field name="dosis_ke">1</field><field name="usia_bulan">2</field>
+        <field name="sequence">7</field>
+    </record>
+    <record id="jadwal_penta2" model="klinik.jadwal.imunisasi">
+        <field name="vaksin_id" ref="vaksin_pentabio"/><field name="dosis_ke">2</field><field name="usia_bulan">3</field>
+        <field name="sequence">8</field>
+    </record>
+    <record id="jadwal_opv3" model="klinik.jadwal.imunisasi">
+        <field name="vaksin_id" ref="vaksin_opv"/><field name="dosis_ke">3</field><field name="usia_bulan">3</field>
+        <field name="sequence">9</field>
+    </record>
+    <record id="jadwal_pcv2" model="klinik.jadwal.imunisasi">
+        <field name="vaksin_id" ref="vaksin_pcv"/><field name="dosis_ke">2</field><field name="usia_bulan">3</field>
+        <field name="sequence">10</field>
+    </record>
+    <record id="jadwal_rv2" model="klinik.jadwal.imunisasi">
+        <field name="vaksin_id" ref="vaksin_rv"/><field name="dosis_ke">2</field><field name="usia_bulan">3</field>
+        <field name="sequence">11</field>
+    </record>
+    <record id="jadwal_penta3" model="klinik.jadwal.imunisasi">
+        <field name="vaksin_id" ref="vaksin_pentabio"/><field name="dosis_ke">3</field><field name="usia_bulan">4</field>
+        <field name="sequence">12</field>
+    </record>
+    <record id="jadwal_opv4" model="klinik.jadwal.imunisasi">
+        <field name="vaksin_id" ref="vaksin_opv"/><field name="dosis_ke">4</field><field name="usia_bulan">4</field>
+        <field name="sequence">13</field>
+    </record>
+    <record id="jadwal_ipv1" model="klinik.jadwal.imunisasi">
+        <field name="vaksin_id" ref="vaksin_ipv"/><field name="dosis_ke">1</field><field name="usia_bulan">4</field>
+        <field name="sequence">14</field>
+    </record>
+    <record id="jadwal_rv3" model="klinik.jadwal.imunisasi">
+        <field name="vaksin_id" ref="vaksin_rv"/><field name="dosis_ke">3</field><field name="usia_bulan">4</field>
+        <field name="sequence">15</field>
+    </record>
+    <record id="jadwal_mr1" model="klinik.jadwal.imunisasi">
+        <field name="vaksin_id" ref="vaksin_mr"/><field name="dosis_ke">1</field><field name="usia_bulan">9</field>
+        <field name="sequence">16</field>
+    </record>
+    <record id="jadwal_ipv2" model="klinik.jadwal.imunisasi">
+        <field name="vaksin_id" ref="vaksin_ipv"/><field name="dosis_ke">2</field><field name="usia_bulan">9</field>
+        <field name="sequence">17</field>
+    </record>
+    <record id="jadwal_pcv3" model="klinik.jadwal.imunisasi">
+        <field name="vaksin_id" ref="vaksin_pcv"/><field name="dosis_ke">3</field><field name="usia_bulan">12</field>
+        <field name="sequence">18</field>
+    </record>
+    <record id="jadwal_penta4" model="klinik.jadwal.imunisasi">
+        <field name="vaksin_id" ref="vaksin_pentabio"/><field name="dosis_ke">4</field><field name="usia_bulan">18</field>
+        <field name="sequence">19</field><field name="keterangan">Booster DPT-HB-Hib</field>
+    </record>
+    <record id="jadwal_mr2" model="klinik.jadwal.imunisasi">
+        <field name="vaksin_id" ref="vaksin_mr"/><field name="dosis_ke">2</field><field name="usia_bulan">18</field>
+        <field name="sequence">20</field><field name="keterangan">Booster MR</field>
+    </record>
+</odoo>

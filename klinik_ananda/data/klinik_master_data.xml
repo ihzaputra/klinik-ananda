@@ -1,0 +1,176 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- Layanan klinik (tarif contoh, dapat diubah oleh pimpinan klinik) -->
+    <record id="layanan_umum" model="klinik.layanan">
+        <field name="name">Pemeriksaan Umum</field>
+        <field name="kode">UMUM</field>
+        <field name="kategori">umum</field>
+        <field name="sequence">1</field>
+        <field name="tarif">35000</field>
+        <field name="durasi_menit">10</field>
+    </record>
+    <record id="layanan_anc" model="klinik.layanan">
+        <field name="name">Pemeriksaan Kehamilan (ANC)</field>
+        <field name="kode">ANC</field>
+        <field name="kategori">anc</field>
+        <field name="sequence">2</field>
+        <field name="tarif">50000</field>
+        <field name="durasi_menit">15</field>
+    </record>
+    <record id="layanan_kb" model="klinik.layanan">
+        <field name="name">Pelayanan KB</field>
+        <field name="kode">KB</field>
+        <field name="kategori">kb</field>
+        <field name="sequence">3</field>
+        <field name="tarif">25000</field>
+        <field name="durasi_menit">10</field>
+    </record>
+    <record id="layanan_imunisasi" model="klinik.layanan">
+        <field name="name">Imunisasi Bayi/Balita</field>
+        <field name="kode">IMUN</field>
+        <field name="kategori">imunisasi</field>
+        <field name="sequence">4</field>
+        <field name="tarif">40000</field>
+        <field name="durasi_menit">10</field>
+    </record>
+    <record id="layanan_persalinan" model="klinik.layanan">
+        <field name="name">Persalinan Normal</field>
+        <field name="kode">PERSALINAN</field>
+        <field name="kategori">persalinan</field>
+        <field name="sequence">5</field>
+        <field name="tarif">2500000</field>
+        <field name="durasi_menit">480</field>
+    </record>
+    <record id="layanan_nifas" model="klinik.layanan">
+        <field name="name">Pemeriksaan Nifas</field>
+        <field name="kode">NIFAS</field>
+        <field name="kategori">nifas</field>
+        <field name="sequence">6</field>
+        <field name="tarif">40000</field>
+        <field name="durasi_menit">15</field>
+    </record>
+    <record id="layanan_balita" model="klinik.layanan">
+        <field name="name">Pemeriksaan Balita Sakit</field>
+        <field name="kode">BALITA</field>
+        <field name="kategori">balita</field>
+        <field name="sequence">7</field>
+        <field name="tarif">35000</field>
+        <field name="durasi_menit">10</field>
+    </record>
+    <record id="layanan_pijat_bayi" model="klinik.layanan">
+        <field name="name">Pijat Bayi</field>
+        <field name="kode">PIJAT</field>
+        <field name="kategori">pijat_bayi</field>
+        <field name="sequence">8</field>
+        <field name="tarif">50000</field>
+        <field name="durasi_menit">30</field>
+    </record>
+    <record id="layanan_usg" model="klinik.layanan">
+        <field name="name">USG Kehamilan</field>
+        <field name="kode">USG</field>
+        <field name="kategori">usg</field>
+        <field name="sequence">9</field>
+        <field name="tarif">150000</field>
+        <field name="durasi_menit">15</field>
+    </record>
+    <record id="layanan_lab_hb" model="klinik.layanan">
+        <field name="name">Cek Hemoglobin (Hb)</field>
+        <field name="kode">LAB-HB</field>
+        <field name="kategori">lab</field>
+        <field name="sequence">10</field>
+        <field name="tarif">25000</field>
+        <field name="durasi_menit">5</field>
+    </record>
+    <record id="layanan_lab_gds" model="klinik.layanan">
+        <field name="name">Cek Gula Darah Sewaktu</field>
+        <field name="kode">LAB-GDS</field>
+        <field name="kategori">lab</field>
+        <field name="sequence">11</field>
+        <field name="tarif">25000</field>
+        <field name="durasi_menit">5</field>
+    </record>
+    <record id="layanan_lab_urin" model="klinik.layanan">
+        <field name="name">Cek Protein Urin</field>
+        <field name="kode">LAB-PU</field>
+        <field name="kategori">lab</field>
+        <field name="sequence">12</field>
+        <field name="tarif">20000</field>
+        <field name="durasi_menit">5</field>
+    </record>
+    <record id="layanan_lab_pp" model="klinik.layanan">
+        <field name="name">Tes Kehamilan (PP Test)</field>
+        <field name="kode">LAB-PP</field>
+        <field name="kategori">lab</field>
+        <field name="sequence">13</field>
+        <field name="tarif">20000</field>
+        <field name="durasi_menit">5</field>
+    </record>
+    <record id="layanan_konseling" model="klinik.layanan">
+        <field name="name">Konseling Kesehatan Remaja</field>
+        <field name="kode">KONSELING</field>
+        <field name="kategori">konseling</field>
+        <field name="sequence">14</field>
+        <field name="tarif">25000</field>
+        <field name="durasi_menit">20</field>
+    </record>
+    <record id="layanan_pasang_implant" model="klinik.layanan">
+        <field name="name">Tindakan Pemasangan Implan</field>
+        <field name="kode">TND-IMPLAN</field>
+        <field name="kategori">kb</field>
+        <field name="sequence">15</field>
+        <field name="tarif">300000</field>
+        <field name="durasi_menit">20</field>
+    </record>
+    <record id="layanan_pasang_iud" model="klinik.layanan">
+        <field name="name">Tindakan Pemasangan IUD</field>
+        <field name="kode">TND-IUD</field>
+        <field name="kategori">kb</field>
+        <field name="sequence">16</field>
+        <field name="tarif">350000</field>
+        <field name="durasi_menit">20</field>
+    </record>
+
+    <!-- Metode kontrasepsi -->
+    <record id="metode_pil" model="klinik.metode.kb">
+        <field name="name">Pil KB Kombinasi</field>
+        <field name="kode">PIL</field>
+        <field name="sequence">1</field>
+        <field name="jangka">pendek</field>
+        <field name="interval_kembali_hari">28</field>
+    </record>
+    <record id="metode_suntik_1" model="klinik.metode.kb">
+        <field name="name">Suntik KB 1 Bulan</field>
+        <field name="kode">SUNTIK1</field>
+        <field name="sequence">2</field>
+        <field name="jangka">pendek</field>
+        <field name="interval_kembali_hari">28</field>
+    </record>
+    <record id="metode_suntik_3" model="klinik.metode.kb">
+        <field name="name">Suntik KB 3 Bulan</field>
+        <field name="kode">SUNTIK3</field>
+        <field name="sequence">3</field>
+        <field name="jangka">pendek</field>
+        <field name="interval_kembali_hari">84</field>
+    </record>
+    <record id="metode_implant" model="klinik.metode.kb">
+        <field name="name">Implan (Alat Kontrasepsi Bawah Kulit)</field>
+        <field name="kode">IMPLAN</field>
+        <field name="sequence">4</field>
+        <field name="jangka">panjang</field>
+        <field name="interval_kembali_hari">1095</field>
+    </record>
+    <record id="metode_iud" model="klinik.metode.kb">
+        <field name="name">IUD/AKDR</field>
+        <field name="kode">IUD</field>
+        <field name="sequence">5</field>
+        <field name="jangka">panjang</field>
+        <field name="interval_kembali_hari">3650</field>
+    </record>
+    <record id="metode_kondom" model="klinik.metode.kb">
+        <field name="name">Kondom</field>
+        <field name="kode">KONDOM</field>
+        <field name="sequence">6</field>
+        <field name="jangka">pendek</field>
+        <field name="interval_kembali_hari">30</field>
+    </record>
+</odoo>

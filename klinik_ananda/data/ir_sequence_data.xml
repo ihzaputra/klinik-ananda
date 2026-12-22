@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="seq_klinik_pasien" model="ir.sequence">
+        <field name="name">Nomor Rekam Medis</field>
+        <field name="code">klinik.pasien</field>
+        <field name="prefix">RM-</field>
+        <field name="padding">6</field>
+        <field name="company_id" eval="False"/>
+    </record>
+    <record id="seq_klinik_kunjungan" model="ir.sequence">
+        <field name="name">Nomor Kunjungan</field>
+        <field name="code">klinik.kunjungan</field>
+        <field name="prefix">KJ/%(year)s/</field>
+        <field name="padding">5</field>
+        <field name="company_id" eval="False"/>
+    </record>
+    <record id="seq_klinik_resep" model="ir.sequence">
+        <field name="name">Nomor Resep</field>
+        <field name="code">klinik.resep</field>
+        <field name="prefix">RSP/%(year)s/</field>
+        <field name="padding">5</field>
+        <field name="company_id" eval="False"/>
+    </record>
+    <record id="seq_klinik_kehamilan" model="ir.sequence">
+        <field name="name">Nomor Status ANC</field>
+        <field name="code">klinik.kehamilan</field>
+        <field name="prefix">ANC/%(year)s/</field>
+        <field name="padding">4</field>
+        <field name="company_id" eval="False"/>
+    </record>
+    <record id="seq_klinik_akseptor" model="ir.sequence">
+        <field name="name">Nomor Kartu Akseptor</field>
+        <field name="code">klinik.akseptor</field>
+        <field name="prefix">KB/%(year)s/</field>
+        <field name="padding">4</field>
+        <field name="company_id" eval="False"/>
+    </record>
+</odoo>

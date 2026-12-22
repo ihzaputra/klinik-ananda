@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="report_klinik_kunjungan">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="k">
+                <t t-call="web.external_layout">
+                    <div class="page" style="font-size: 12px; font-family: Arial, Helvetica, sans-serif;">
+                        <h4 class="text-center">RINGKASAN KUNJUNGAN PASIEN</h4>
+                        <table class="table table-sm table-borderless">
+                            <tr>
+                                <td style="width: 18%;">No. Kunjungan</td><td>: <span t-field="k.name"/></td>
+                                <td style="width: 18%;">Tanggal</td><td>: <span t-field="k.tanggal"/></td>
+                            </tr>
+                            <tr>
+                                <td>Nama Pasien</td><td>: <span t-field="k.pasien_id.name"/></td>
+                                <td>No. RM</td><td>: <span t-field="k.no_rm"/></td>
+                            </tr>
+                            <tr>
+                                <td>Umur</td><td>: <span t-esc="k.umur or '-'"/></td>
+                                <td>Layanan</td><td>: <span t-field="k.layanan_id.name"/></td>
+                            </tr>
+                            <tr>
+                                <td>Pemeriksa</td><td>: <span t-field="k.pemeriksa_id.name"/></td>
+                                <td>Pembayaran</td><td>: <span t-field="k.jenis_pembayaran"/></td>
+                            </tr>
+                        </table>
+                        <h6>Tanda Vital</h6>
+                        <p>
+                            BB: <span t-esc="k.berat_badan and '%g kg' % k.berat_badan or '-'"/>;
+                            TB: <span t-esc="k.tinggi_badan and '%g cm' % k.tinggi_badan or '-'"/>;
+                            TD: <span t-esc="k.tekanan_sistolik and '%s/%s mmHg' % (k.tekanan_sistolik, k.tekanan_diastolik) or '-'"/>;
+                            Suhu: <span t-esc="k.suhu and '%g °C' % k.suhu or '-'"/>;
+                            Nadi: <span t-esc="k.nadi and '%s x/menit' % k.nadi or '-'"/>;
+                            RR: <span t-esc="k.respirasi and '%s x/menit' % k.respirasi or '-'"/>
+                        </p>
+                        <table class="table table-sm table-bordered">
+                            <tr><th style="width: 18%;">S</th><td><span t-field="k.subjektif"/></td></tr>
+                            <tr><th>O</th><td><span t-field="k.objektif"/>
+                                <t t-if="k.pemeriksaan_penunjang"><br/>Penunjang: <span t-field="k.pemeriksaan_penunjang"/></t></td></tr>
+                            <tr><th>A</th><td><span t-field="k.assessment"/>
+                                <t t-if="k.diagnosa_ids"><br/>ICD-10: <span t-esc="', '.join(k.diagnosa_ids.mapped('display_name'))"/></t></td></tr>
+                            <tr><th>P</th><td><span t-field="k.plan"/></td></tr>
+                        </table>
+                        <t t-if="k.kategori == 'anc' and k.kehamilan_id">
+                            <h6>Data ANC</h6>
+                            <p>Kunjungan ke-<span t-field="k.anc_ke"/>, usia kehamilan <span t-field="k.usia_kehamilan_minggu"/> minggu,
+                                HPL <span t-field="k.kehamilan_id.hpl"/>, TFU <span t-esc="'%g' % k.tfu"/> cm, DJJ <span t-field="k.djj"/> x/menit.</p>
+                        </t>
+                        <t t-if="k.kategori == 'kb'">
+                            <h6>Data KB</h6>
+                            <p>Metode: <span t-field="k.metode_kb_id.name"/></p>
+                        </t>
+                        <t t-if="k.imunisasi_ids">
+                            <h6>Imunisasi</h6>
+                            <ul>
+                                <li t-foreach="k.imunisasi_ids" t-as="imun">
+                                    <span t-field="imun.vaksin_id.name"/> dosis ke-<span t-field="imun.dosis_ke"/>
+                                    (batch <span t-esc="imun.no_batch or '-'"/>)
+                                </li>
+                            </ul>
+                        </t>
+                        <t t-if="k.resep_line_ids">
+                            <h6>Terapi Obat</h6>
+                            <ul>
+                                <li t-foreach="k.resep_line_ids" t-as="line">
+                                    <span t-field="line.nama_obat"/> —
+                                    <span t-field="line.signa"/> (<span t-esc="'%g' % line.jumlah"/> <span t-field="line.uom_id.name"/>)
+                                </li>
+                            </ul>
+                        </t>
+                        <p t-if="k.tanggal_kembali"><strong>Kunjungan ulang:</strong> <span t-field="k.tanggal_kembali"/></p>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

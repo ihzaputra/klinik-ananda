@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_klinik_kehamilan_list" model="ir.ui.view">
+        <field name="name">klinik.kehamilan.list</field>
+        <field name="model">klinik.kehamilan</field>
+        <field name="arch" type="xml">
+            <list string="Status ANC" decoration-danger="risiko_tinggi and state == 'hamil'">
+                <field name="name"/>
+                <field name="pasien_id"/>
+                <field name="hpht"/>
+                <field name="hpl"/>
+                <field name="usia_kehamilan"/>
+                <field name="jumlah_anc"/>
+                <field name="risiko_tinggi"/>
+                <field name="state" widget="badge" decoration-info="state == 'hamil'" decoration-success="state == 'bersalin'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_klinik_kehamilan_form" model="ir.ui.view">
+        <field name="name">klinik.kehamilan.form</field>
+        <field name="model">klinik.kehamilan</field>
+        <field name="arch" type="xml">
+            <form string="Status ANC">
+                <header>
+                    <field name="state" widget="statusbar" options="{'clickable': '1'}"/>
+                </header>
+                <sheet>
+                    <widget name="web_ribbon" title="Risiko Tinggi" bg_color="text-bg-danger" invisible="not risiko_tinggi"/>
+                    <div class="oe_title">
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group string="Identitas">
+                            <field name="pasien_id" options="{'no_quick_create': True}"
+                                   context="{'default_is_patient': True, 'default_jenis_kelamin': 'P', 'form_view_ref': 'klinik_ananda.view_klinik_pasien_form'}"/>
+                            <field name="umur_ibu"/>
+                            <field name="suami_id"/>
+                            <field name="golongan_darah"/>
+                            <field name="punya_buku_kia"/>
+                        </group>
+                        <group string="Kehamilan">
+                            <field name="hpht"/>
+                            <field name="hpl"/>
+                            <field name="usia_kehamilan"/>
+                            <field name="trimester"/>
+                            <label for="gravida" string="G / P / A / Ah / Am"/>
+                            <div class="o_row">
+                                <field name="gravida"/> / <field name="para"/> / <field name="abortus"/> /
+                                <field name="anak_hidup"/> / <field name="anak_mati"/>
+                            </div>
+                        </group>
+                    </group>
+                    <group>
+                        <group string="Skrining">
+                            <field name="tinggi_badan"/>
+                            <field name="lila"/>
+                            <field name="status_tt"/>
+                        </group>
+                        <group string="Faktor Risiko">
+                            <field name="faktor_risiko_otomatis" nolabel="1" colspan="2" class="text-danger"
+                                   invisible="not risiko_tinggi"/>
+                            <field name="faktor_risiko_otomatis" nolabel="1" colspan="2" invisible="risiko_tinggi"/>
+                            <field name="faktor_risiko" placeholder="Catatan faktor risiko lain dari bidan"/>
+                            <field name="risiko_tinggi" invisible="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Kunjungan ANC" name="kunjungan">
+                            <field name="kunjungan_ids" readonly="1">
+                                <list>
+                                    <field name="anc_ke"/>
+                                    <field name="tanggal"/>
+                                    <field name="usia_kehamilan_minggu"/>
+                                    <field name="berat_badan"/>
+                                    <field name="tekanan_sistolik"/>
+                                    <field name="tekanan_diastolik"/>
+                                    <field name="tfu"/>
+                                    <field name="djj"/>
+                                    <field name="pemeriksa_id"/>
+                                    <field name="tanggal_kembali"/>
+                                    <field name="state" widget="badge"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Riwayat Persalinan" name="riwayat">
+                            <field name="riwayat_persalinan" placeholder="Riwayat persalinan sebelumnya"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_klinik_kehamilan_search" model="ir.ui.view">
+        <field name="name">klinik.kehamilan.search</field>
+        <field name="model">klinik.kehamilan</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="pasien_id"/>
+                <field name="name"/>
+                <filter name="hamil" string="Sedang Hamil" domain="[('state', '=', 'hamil')]"/>
+                <filter name="risti" string="Risiko Tinggi" domain="[('risiko_tinggi', '=', True)]"/>
+                <filter name="hpl_bulan_ini" string="HPL 30 Hari ke Depan"
+                        domain="[('hpl', '&gt;=', context_today().strftime('%Y-%m-%d')),
+                                 ('hpl', '&lt;=', (context_today() + relativedelta(days=30)).strftime('%Y-%m-%d'))]"/>
+                <group>
+                    <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_klinik_kehamilan" model="ir.actions.act_window">
+        <field name="name">Status ANC (Kehamilan)</field>
+        <field name="res_model">klinik.kehamilan</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_hamil': 1}</field>
+    </record>
+</odoo>

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_report_klinik_resep" model="ir.actions.report">
+        <field name="name">Resep</field>
+        <field name="model">klinik.resep</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">klinik_ananda.report_klinik_resep</field>
+        <field name="report_file">klinik_ananda.report_klinik_resep</field>
+        <field name="print_report_name">'Resep - %s' % object.name.replace('/', '-')</field>
+        <field name="binding_model_id" ref="model_klinik_resep"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <record id="action_report_klinik_kunjungan" model="ir.actions.report">
+        <field name="name">Ringkasan Kunjungan</field>
+        <field name="model">klinik.kunjungan</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">klinik_ananda.report_klinik_kunjungan</field>
+        <field name="report_file">klinik_ananda.report_klinik_kunjungan</field>
+        <field name="print_report_name">'Kunjungan - %s' % object.name.replace('/', '-')</field>
+        <field name="binding_model_id" ref="model_klinik_kunjungan"/>
+        <field name="binding_type">report</field>
+        <field name="group_ids" eval="[Command.link(ref('group_klinik_medis'))]"/>
+    </record>
+</odoo>

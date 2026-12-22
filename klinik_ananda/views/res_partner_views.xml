@@ -1,0 +1,208 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_klinik_pasien_list" model="ir.ui.view">
+        <field name="name">klinik.pasien.list</field>
+        <field name="model">res.partner</field>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <list string="Pasien">
+                <field name="no_rm"/>
+                <field name="name" string="Nama Pasien"/>
+                <field name="nik" optional="show"/>
+                <field name="jenis_kelamin"/>
+                <field name="tanggal_lahir"/>
+                <field name="umur"/>
+                <field name="phone" string="No. HP" optional="show"/>
+                <field name="jenis_pembayaran" widget="badge"
+                       decoration-info="jenis_pembayaran == 'bpjs'" decoration-muted="jenis_pembayaran == 'umum'"/>
+                <field name="ibu_id" optional="hide"/>
+                <field name="tanggal_imunisasi_berikutnya" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_klinik_pasien_form" model="ir.ui.view">
+        <field name="name">klinik.pasien.form</field>
+        <field name="model">res.partner</field>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <form string="Pasien">
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_lihat_kunjungan" type="object" class="oe_stat_button" icon="fa-stethoscope">
+                            <field name="kunjungan_count" widget="statinfo" string="Kunjungan"/>
+                        </button>
+                        <button name="action_lihat_anak" type="object" class="oe_stat_button" icon="fa-child">
+                            <field name="anak_count" widget="statinfo" string="Anak"/>
+                        </button>
+                    </div>
+                    <widget name="web_ribbon" title="BPJS" bg_color="text-bg-info" invisible="jenis_pembayaran != 'bpjs'"/>
+                    <field name="avatar_128" invisible="1"/>
+                    <field name="image_1920" widget="image" class="oe_avatar" options="{'preview_image': 'avatar_128'}"/>
+                    <div class="oe_title">
+                        <label for="name" string="Nama Pasien"/>
+                        <h1><field name="name" placeholder="Nama lengkap sesuai KTP" required="1"/></h1>
+                        <h4><field name="no_rm" placeholder="No. RM dibuat otomatis"/></h4>
+                    </div>
+                    <field name="is_patient" invisible="1"/>
+                    <field name="is_company" invisible="1"/>
+                    <field name="type" invisible="1"/>
+                    <group>
+                        <group string="Identitas">
+                            <field name="nik" placeholder="16 digit NIK"/>
+                            <field name="jenis_pembayaran" widget="radio" options="{'horizontal': true}"/>
+                            <field name="no_bpjs" invisible="jenis_pembayaran != 'bpjs'"
+                                   required="jenis_pembayaran == 'bpjs'"/>
+                            <field name="tempat_lahir"/>
+                            <field name="tanggal_lahir" required="1"/>
+                            <field name="umur"/>
+                            <field name="jenis_kelamin" widget="radio" options="{'horizontal': true}" required="1"/>
+                            <field name="golongan_darah"/>
+                        </group>
+                        <group string="Sosial &amp; Kontak">
+                            <field name="agama"/>
+                            <field name="pendidikan"/>
+                            <field name="pekerjaan"/>
+                            <field name="status_pernikahan"/>
+                            <field name="phone" string="No. HP" widget="phone"/>
+                            <label for="street" string="Alamat"/>
+                            <div class="o_address_format">
+                                <field name="street" placeholder="Jalan / Dusun" class="o_address_street"/>
+                                <field name="street2" placeholder="Desa / Kelurahan" class="o_address_street"/>
+                                <field name="city" placeholder="Kecamatan / Kabupaten" class="o_address_city"/>
+                                <field name="state_id" class="o_address_state" placeholder="Provinsi"
+                                       options="{'no_open': True, 'no_quick_create': True}"/>
+                            </div>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Keluarga" name="keluarga">
+                            <group>
+                                <group>
+                                    <field name="pasangan_id" domain="[('is_patient', '=', True), ('id', '!=', id)]"
+                                           context="{'default_is_patient': True}"/>
+                                    <field name="ibu_id" domain="[('is_patient', '=', True), ('jenis_kelamin', '=', 'P'), ('id', '!=', id)]"
+                                           context="{'default_is_patient': True, 'default_jenis_kelamin': 'P'}"/>
+                                    <field name="ayah_id" domain="[('is_patient', '=', True), ('jenis_kelamin', '=', 'L'), ('id', '!=', id)]"
+                                           context="{'default_is_patient': True, 'default_jenis_kelamin': 'L'}"/>
+                                </group>
+                            </group>
+                            <field name="anak_ids" readonly="1">
+                                <list>
+                                    <field name="no_rm"/>
+                                    <field name="name"/>
+                                    <field name="jenis_kelamin"/>
+                                    <field name="tanggal_lahir"/>
+                                    <field name="umur"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Alergi &amp; Catatan" name="alergi">
+                            <group>
+                                <field name="alergi" placeholder="Contoh: Amoxicillin, Asam Mefenamat"/>
+                                <field name="comment" string="Catatan"/>
+                            </group>
+                        </page>
+                        <page string="Riwayat Kunjungan" name="riwayat">
+                            <field name="kunjungan_ids" readonly="1">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="tanggal"/>
+                                    <field name="layanan_id"/>
+                                    <field name="pemeriksa_id"/>
+                                    <field name="tanggal_kembali"/>
+                                    <field name="state" widget="badge"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Kehamilan" name="kehamilan" invisible="jenis_kelamin != 'P'">
+                            <field name="kehamilan_ids" readonly="1">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="hpht"/>
+                                    <field name="hpl"/>
+                                    <field name="jumlah_anc"/>
+                                    <field name="risiko_tinggi"/>
+                                    <field name="state" widget="badge"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Imunisasi" name="imunisasi">
+                            <group>
+                                <field name="imunisasi_berikutnya_id"/>
+                                <field name="tanggal_imunisasi_berikutnya"/>
+                            </group>
+                            <field name="imunisasi_ids" readonly="1">
+                                <list>
+                                    <field name="tanggal"/>
+                                    <field name="vaksin_id"/>
+                                    <field name="dosis_ke"/>
+                                    <field name="usia_saat_pemberian"/>
+                                    <field name="no_batch"/>
+                                    <field name="pemberi_id"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_klinik_pasien_search" model="ir.ui.view">
+        <field name="name">klinik.pasien.search</field>
+        <field name="model">res.partner</field>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <search string="Cari Pasien">
+                <field name="name" string="Pasien" filter_domain="['|', '|', '|', ('name', 'ilike', self), ('no_rm', 'ilike', self), ('nik', 'ilike', self), ('phone', 'ilike', self)]"/>
+                <field name="no_rm"/>
+                <field name="nik"/>
+                <field name="ibu_id"/>
+                <filter name="perempuan" string="Perempuan" domain="[('jenis_kelamin', '=', 'P')]"/>
+                <filter name="laki" string="Laki-laki" domain="[('jenis_kelamin', '=', 'L')]"/>
+                <separator/>
+                <filter name="balita" string="Bayi &amp; Balita"
+                        domain="[('tanggal_lahir', '&gt;=', (context_today() - relativedelta(years=5)).strftime('%Y-%m-%d'))]"/>
+                <filter name="jadwal_imunisasi" string="Jadwal Imunisasi 7 Hari ke Depan"
+                        domain="[('tanggal_imunisasi_berikutnya', '&lt;=', (context_today() + relativedelta(days=7)).strftime('%Y-%m-%d'))]"/>
+                <separator/>
+                <filter name="bpjs" string="BPJS" domain="[('jenis_pembayaran', '=', 'bpjs')]"/>
+                <filter name="umum" string="Umum" domain="[('jenis_pembayaran', '=', 'umum')]"/>
+                <group>
+                    <filter name="group_jk" string="Jenis Kelamin" context="{'group_by': 'jenis_kelamin'}"/>
+                    <filter name="group_bayar" string="Jenis Pembayaran" context="{'group_by': 'jenis_pembayaran'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_klinik_pasien" model="ir.actions.act_window">
+        <field name="name">Data Pasien</field>
+        <field name="res_model">res.partner</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('is_patient', '=', True)]</field>
+        <field name="context">{'default_is_patient': True, 'default_is_company': False}</field>
+        <field name="search_view_id" ref="view_klinik_pasien_search"/>
+        <field name="view_ids" eval="[Command.clear(),
+            Command.create({'view_mode': 'list', 'view_id': ref('view_klinik_pasien_list')}),
+            Command.create({'view_mode': 'form', 'view_id': ref('view_klinik_pasien_form')})]"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Daftarkan pasien baru</p>
+            <p>Satu data pasien dipakai untuk ibu, ayah dan anak; hubungan keluarga diatur pada tab Keluarga.</p>
+        </field>
+    </record>
+
+    <record id="action_klinik_jadwal_imunisasi_pasien" model="ir.actions.act_window">
+        <field name="name">Pengingat Imunisasi</field>
+        <field name="res_model">res.partner</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('is_patient', '=', True), ('tanggal_imunisasi_berikutnya', '!=', False)]</field>
+        <field name="context">{'search_default_jadwal_imunisasi': 1, 'default_is_patient': True}</field>
+        <field name="search_view_id" ref="view_klinik_pasien_search"/>
+        <field name="view_ids" eval="[Command.clear(),
+            Command.create({'view_mode': 'list', 'view_id': ref('view_klinik_pasien_list')}),
+            Command.create({'view_mode': 'form', 'view_id': ref('view_klinik_pasien_form')})]"/>
+    </record>
+</odoo>

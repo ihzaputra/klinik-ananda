@@ -1,0 +1,413 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_klinik_kunjungan_list" model="ir.ui.view">
+        <field name="name">klinik.kunjungan.list</field>
+        <field name="model">klinik.kunjungan</field>
+        <field name="arch" type="xml">
+            <list string="Kunjungan" decoration-muted="state == 'batal'" decoration-info="state == 'antre'"
+                  decoration-warning="state == 'periksa'">
+                <field name="tanggal_kunjungan" string="Tanggal"/>
+                <field name="no_antrean" string="Antrean"/>
+                <field name="name"/>
+                <field name="no_rm" optional="show"/>
+                <field name="pasien_id"/>
+                <field name="layanan_id"/>
+                <field name="pemeriksa_id" optional="show"/>
+                <field name="jenis_pembayaran" optional="show"/>
+                <field name="tanggal_kembali" optional="hide"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="total_tagihan" sum="Total" optional="show"/>
+                <field name="status_bayar" widget="badge" optional="show"
+                       decoration-success="status_bayar == 'lunas'" decoration-info="status_bayar == 'bpjs'"
+                       decoration-warning="status_bayar == 'ditagih'"/>
+                <field name="state" widget="badge" decoration-info="state == 'antre'"
+                       decoration-warning="state == 'periksa'" decoration-success="state == 'selesai'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_klinik_kunjungan_kanban" model="ir.ui.view">
+        <field name="name">klinik.kunjungan.kanban</field>
+        <field name="model">klinik.kunjungan</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="state" records_draggable="0" quick_create="0" group_create="0"
+                    group_delete="0" group_edit="0">
+                <field name="state"/>
+                <field name="jenis_pembayaran"/>
+                <progressbar field="jenis_pembayaran" colors='{"bpjs": "info", "umum": "muted"}'/>
+                <templates>
+                    <t t-name="card">
+                        <div class="d-flex align-items-center">
+                            <span class="badge text-bg-primary fs-4 me-2">
+                                <field name="no_antrean"/>
+                            </span>
+                            <div class="flex-grow-1">
+                                <field name="pasien_id" class="fw-bold fs-5"/>
+                                <div class="text-muted"><field name="no_rm"/> · <field name="umur"/></div>
+                            </div>
+                        </div>
+                        <div class="mt-2"><i class="fa fa-medkit me-1" title="Layanan"/><field name="layanan_id"/></div>
+                        <div t-if="record.pemeriksa_id.raw_value" class="text-muted">
+                            <i class="fa fa-user-md me-1" title="Pemeriksa"/><field name="pemeriksa_id"/>
+                        </div>
+                        <footer class="mt-2">
+                            <field name="tanggal" widget="datetime" options="{'show_date': false}" class="text-muted"/>
+                            <span class="ms-auto badge text-bg-info" t-if="record.jenis_pembayaran.raw_value == 'bpjs'">BPJS</span>
+                        </footer>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_klinik_kunjungan_form" model="ir.ui.view">
+        <field name="name">klinik.kunjungan.form</field>
+        <field name="model">klinik.kunjungan</field>
+        <field name="arch" type="xml">
+            <form string="Kunjungan">
+                <header>
+                    <button name="action_mulai_periksa" string="Mulai Periksa" type="object" class="btn-primary"
+                            invisible="state != 'antre' or not id" groups="klinik_ananda.group_klinik_medis"/>
+                    <button name="action_selesai" string="Selesai Pemeriksaan" type="object" class="btn-primary"
+                            invisible="state != 'periksa'" groups="klinik_ananda.group_klinik_medis"/>
+                    <button name="action_daftarkan_bayi" string="Daftarkan Bayi" type="object" class="btn-secondary"
+                            invisible="kategori != 'persalinan' or bayi_id or state not in ('periksa', 'selesai')"
+                            groups="klinik_ananda.group_klinik_medis"/>
+                    <button name="action_buat_tagihan" string="Buat Tagihan" type="object" class="btn-primary"
+                            invisible="state != 'selesai' or jenis_pembayaran == 'bpjs' or status_bayar != 'belum'"/>
+                    <button name="%(klinik_ananda.action_report_klinik_kunjungan)d" string="Cetak Ringkasan" type="action"
+                            invisible="state != 'selesai'" groups="klinik_ananda.group_klinik_medis"/>
+                    <button name="action_batal" string="Batalkan" type="object"
+                            invisible="state not in ('antre', 'periksa') or not id"
+                            confirm="Batalkan kunjungan ini?"/>
+                    <field name="state" widget="statusbar" statusbar_visible="antre,periksa,selesai"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_lihat_resep" type="object" class="oe_stat_button" icon="fa-file-text-o"
+                                invisible="not resep_id" groups="klinik_ananda.group_klinik_medis">
+                            <div class="o_stat_info"><span class="o_stat_text">Resep</span></div>
+                        </button>
+                        <button name="action_lihat_tagihan" type="object" class="oe_stat_button" icon="fa-money"
+                                invisible="not invoice_id">
+                            <div class="o_stat_info"><span class="o_stat_text">Faktur</span></div>
+                        </button>
+                    </div>
+                    <widget name="web_ribbon" title="BPJS" bg_color="text-bg-info" invisible="jenis_pembayaran != 'bpjs'"/>
+                    <widget name="web_ribbon" title="Lunas" bg_color="text-bg-success" invisible="status_bayar != 'lunas'"/>
+                    <widget name="web_ribbon" title="Batal" bg_color="text-bg-danger" invisible="state != 'batal'"/>
+                    <div class="oe_title">
+                        <h1><field name="name"/></h1>
+                        <h3 invisible="not no_antrean">Antrean No. <field name="no_antrean" class="oe_inline"/></h3>
+                    </div>
+                    <field name="resep_id" invisible="1"/>
+                    <field name="invoice_id" invisible="1"/>
+                    <field name="kategori" invisible="1"/>
+                    <field name="bisa_dikoreksi" invisible="1"/>
+                    <field name="company_id" invisible="1"/>
+                    <field name="currency_id" invisible="1"/>
+                    <group>
+                        <group string="Pasien">
+                            <field name="pasien_id" readonly="state != 'antre'"
+                                   context="{'default_is_patient': True, 'form_view_ref': 'klinik_ananda.view_klinik_pasien_form'}"
+                                   options="{'no_quick_create': True}"/>
+                            <field name="no_rm"/>
+                            <field name="umur"/>
+                            <field name="jenis_kelamin"/>
+                            <field name="alergi" class="text-danger fw-bold" invisible="not alergi"/>
+                        </group>
+                        <group string="Pendaftaran">
+                            <field name="tanggal" readonly="state != 'antre'"/>
+                            <field name="layanan_id" readonly="state != 'antre'" options="{'no_create': True}"/>
+                            <field name="pemeriksa_id" readonly="state in ('selesai', 'batal')" options="{'no_create': True}"/>
+                            <field name="jenis_pembayaran" widget="radio" options="{'horizontal': true}"
+                                   readonly="state != 'antre'"/>
+                            <field name="status_bayar" invisible="state != 'selesai'"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Pemeriksaan (SOAP)" name="soap" groups="klinik_ananda.group_klinik_medis">
+                            <div class="alert alert-info" role="status" invisible="state != 'selesai' or not bisa_dikoreksi">
+                                Isi klinis masih dapat dikoreksi sampai <field name="batas_koreksi" readonly="1" class="fw-bold"/>,
+                                yaitu 2 x 24 jam sejak data klinis diinput (Permenkes 24/2022 Pasal 30). Setiap koreksi dicatat pada tab Riwayat Koreksi.
+                            </div>
+                            <group string="Tanda Vital">
+                                <group>
+                                    <field name="berat_badan" readonly="not bisa_dikoreksi"/>
+                                    <field name="tinggi_badan" readonly="not bisa_dikoreksi"/>
+                                    <field name="imt" invisible="not imt"/>
+                                    <field name="lila" readonly="not bisa_dikoreksi"/>
+                                </group>
+                                <group>
+                                    <label for="tekanan_sistolik" string="Tekanan Darah (mmHg)"/>
+                                    <div class="o_row">
+                                        <field name="tekanan_sistolik" readonly="not bisa_dikoreksi"/> /
+                                        <field name="tekanan_diastolik" readonly="not bisa_dikoreksi"/>
+                                    </div>
+                                    <field name="suhu" readonly="not bisa_dikoreksi"/>
+                                    <field name="nadi" readonly="not bisa_dikoreksi"/>
+                                    <field name="respirasi" readonly="not bisa_dikoreksi"/>
+                                </group>
+                            </group>
+                            <group string="SOAP">
+                                <field name="subjektif" readonly="not bisa_dikoreksi"
+                                       placeholder="Keluhan utama dan anamnesis"/>
+                                <field name="objektif" readonly="not bisa_dikoreksi"
+                                       placeholder="Hasil pemeriksaan fisik"/>
+                                <field name="pemeriksaan_penunjang" readonly="not bisa_dikoreksi"
+                                       placeholder="Hasil laboratorium / USG"/>
+                                <field name="assessment" readonly="not bisa_dikoreksi"
+                                       placeholder="Analisa / diagnosis kebidanan"/>
+                                <field name="diagnosa_ids" widget="many2many_tags" readonly="state != 'periksa'"
+                                       options="{'no_create': True}"/>
+                                <field name="plan" readonly="not bisa_dikoreksi"
+                                       placeholder="Penatalaksanaan, edukasi, terapi"/>
+                                <field name="tanggal_kembali" readonly="not bisa_dikoreksi"/>
+                            </group>
+                        </page>
+                        <page string="ANC" name="anc" invisible="kategori != 'anc'" groups="klinik_ananda.group_klinik_medis">
+                            <group>
+                                <group>
+                                    <field name="kehamilan_id" readonly="state != 'periksa'"
+                                           domain="[('pasien_id', '=', pasien_id), ('state', '=', 'hamil')]"
+                                           context="{'default_pasien_id': pasien_id}"/>
+                                    <field name="anc_ke"/>
+                                    <field name="usia_kehamilan_minggu"/>
+                                </group>
+                                <group>
+                                    <field name="tfu" readonly="not bisa_dikoreksi"/>
+                                    <field name="djj" readonly="not bisa_dikoreksi"/>
+                                    <field name="presentasi" readonly="not bisa_dikoreksi"/>
+                                </group>
+                            </group>
+                        </page>
+                        <page string="KB" name="kb" invisible="kategori != 'kb'" groups="klinik_ananda.group_klinik_medis">
+                            <group>
+                                <group>
+                                    <field name="akseptor_id" readonly="state != 'periksa'"
+                                           domain="[('pasien_id', '=', pasien_id)]"
+                                           context="{'default_pasien_id': pasien_id}"/>
+                                    <field name="metode_kb_id" readonly="state != 'periksa'"
+                                           options="{'no_create': True}"/>
+                                </group>
+                                <group>
+                                    <field name="tanggal_kembali" string="Tanggal Kembali (otomatis)" readonly="1"/>
+                                </group>
+                            </group>
+                        </page>
+                        <page string="Imunisasi" name="imunisasi" invisible="kategori != 'imunisasi'"
+                              groups="klinik_ananda.group_klinik_medis">
+                            <group>
+                                <field name="imunisasi_berikutnya_id" string="Imunisasi yang jatuh tempo"/>
+                                <field name="tanggal_imunisasi_berikutnya" string="Tanggal jatuh tempo"/>
+                            </group>
+                            <field name="imunisasi_ids" readonly="state != 'periksa'"
+                                   context="{'default_pasien_id': pasien_id, 'default_pemberi_id': pemeriksa_id}">
+                                <list editable="bottom">
+                                    <field name="pasien_id" column_invisible="1"/>
+                                    <field name="vaksin_id" options="{'no_create': True}"/>
+                                    <field name="dosis_ke"/>
+                                    <field name="tanggal"/>
+                                    <field name="no_batch"/>
+                                    <field name="lokasi_suntik"/>
+                                    <field name="pemberi_id" options="{'no_create': True}"/>
+                                    <field name="kipi" optional="hide"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Persalinan" name="persalinan" invisible="kategori != 'persalinan'"
+                              groups="klinik_ananda.group_klinik_medis">
+                            <group>
+                                <group string="Ibu">
+                                    <field name="kehamilan_id" readonly="state != 'periksa'"
+                                           domain="[('pasien_id', '=', pasien_id)]"/>
+                                    <field name="waktu_lahir" readonly="not bisa_dikoreksi"/>
+                                    <field name="jenis_persalinan" readonly="not bisa_dikoreksi"/>
+                                </group>
+                                <group string="Bayi Baru Lahir">
+                                    <field name="bayi_jenis_kelamin" readonly="not bisa_dikoreksi"/>
+                                    <field name="bayi_berat_lahir" readonly="not bisa_dikoreksi"/>
+                                    <field name="bayi_panjang_lahir" readonly="not bisa_dikoreksi"/>
+                                    <field name="apgar_1" readonly="not bisa_dikoreksi"/>
+                                    <field name="apgar_5" readonly="not bisa_dikoreksi"/>
+                                    <field name="bayi_id"/>
+                                </group>
+                            </group>
+                        </page>
+                        <page string="Tindakan &amp; Penunjang" name="tindakan" groups="klinik_ananda.group_klinik_medis">
+                            <field name="tindakan_ids" readonly="state != 'periksa'">
+                                <list editable="bottom">
+                                    <field name="layanan_id" options="{'no_create': True}"/>
+                                    <field name="jumlah"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                    <field name="harga" widget="monetary"/>
+                                    <field name="subtotal"/>
+                                    <field name="catatan"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Resep / Pemberian Obat" name="resep" groups="klinik_ananda.group_klinik_medis">
+                            <div class="alert alert-danger" role="alert" invisible="not alergi">
+                                Pasien memiliki riwayat alergi: <field name="alergi" class="oe_inline"/>
+                            </div>
+                            <field name="resep_line_ids" readonly="state != 'periksa'">
+                                <list editable="bottom" decoration-danger="peringatan_alergi">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="product_id" string="Obat (R/)" options="{'no_create': True}"/>
+                                    <field name="kekuatan" optional="show"/>
+                                    <field name="dosis"/>
+                                    <field name="satuan_dosis" string="Satuan"/>
+                                    <field name="frekuensi"/>
+                                    <field name="durasi_hari"/>
+                                    <field name="waktu_minum"/>
+                                    <field name="rute" optional="hide"/>
+                                    <field name="jumlah"/>
+                                    <field name="uom_id" string="Kemasan"/>
+                                    <field name="signa" optional="show"/>
+                                    <field name="signa_latin" optional="hide"/>
+                                    <field name="catatan" optional="hide"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                    <field name="harga_satuan" optional="hide"/>
+                                    <field name="subtotal" optional="show"/>
+                                    <field name="peringatan_alergi" widget="boolean" optional="show"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Tagihan" name="tagihan">
+                            <group>
+                                <group>
+                                    <field name="total_tagihan"/>
+                                    <field name="status_bayar"/>
+                                </group>
+                                <group>
+                                    <field name="waktu_mulai_periksa"/>
+                                    <field name="waktu_selesai"/>
+                                    <field name="lama_tunggu"/>
+                                    <field name="lama_periksa"/>
+                                </group>
+                            </group>
+                        </page>
+                        <page string="Riwayat Koreksi" name="koreksi" invisible="not koreksi_ids"
+                              groups="klinik_ananda.group_klinik_medis">
+                            <field name="koreksi_ids">
+                                <list create="0" delete="0">
+                                    <field name="waktu"/>
+                                    <field name="user_id"/>
+                                    <field name="field"/>
+                                    <field name="nilai_lama"/>
+                                    <field name="nilai_baru"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_klinik_kunjungan_search" model="ir.ui.view">
+        <field name="name">klinik.kunjungan.search</field>
+        <field name="model">klinik.kunjungan</field>
+        <field name="arch" type="xml">
+            <search string="Cari Kunjungan">
+                <field name="pasien_id" filter_domain="['|', ('pasien_id', 'ilike', self), ('no_rm', 'ilike', self)]"/>
+                <field name="name"/>
+                <field name="layanan_id"/>
+                <field name="pemeriksa_id"/>
+                <filter name="hari_ini" string="Hari Ini"
+                        domain="[('tanggal_kunjungan', '=', context_today().strftime('%Y-%m-%d'))]"/>
+                <filter name="minggu_ini" string="7 Hari Terakhir"
+                        domain="[('tanggal_kunjungan', '&gt;=', (context_today() - relativedelta(days=6)).strftime('%Y-%m-%d'))]"/>
+                <filter name="tanggal" string="Tanggal" date="tanggal_kunjungan"/>
+                <separator/>
+                <filter name="antre" string="Menunggu" domain="[('state', '=', 'antre')]"/>
+                <filter name="periksa" string="Diperiksa" domain="[('state', '=', 'periksa')]"/>
+                <filter name="selesai" string="Selesai" domain="[('state', '=', 'selesai')]"/>
+                <separator/>
+                <filter name="umum" string="Pasien Umum" domain="[('jenis_pembayaran', '=', 'umum')]"/>
+                <filter name="bpjs" string="Pasien BPJS" domain="[('jenis_pembayaran', '=', 'bpjs')]"/>
+                <filter name="belum_bayar" string="Belum Lunas" domain="[('status_bayar', 'in', ('belum', 'ditagih')), ('state', '=', 'selesai')]"/>
+                <separator/>
+                <filter name="kunjungan_ulang" string="Jadwal Kunjungan Ulang 7 Hari"
+                        domain="[('tanggal_kembali', '&gt;=', context_today().strftime('%Y-%m-%d')),
+                                 ('tanggal_kembali', '&lt;=', (context_today() + relativedelta(days=7)).strftime('%Y-%m-%d'))]"/>
+                <group>
+                    <filter name="group_tanggal" string="Tanggal" context="{'group_by': 'tanggal_kunjungan:day'}"/>
+                    <filter name="group_layanan" string="Layanan" context="{'group_by': 'layanan_id'}"/>
+                    <filter name="group_kategori" string="Kategori" context="{'group_by': 'kategori'}"/>
+                    <filter name="group_pemeriksa" string="Pemeriksa" context="{'group_by': 'pemeriksa_id'}"/>
+                    <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+                    <filter name="group_bayar" string="Pembayaran" context="{'group_by': 'jenis_pembayaran'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_klinik_kunjungan_pivot" model="ir.ui.view">
+        <field name="name">klinik.kunjungan.pivot</field>
+        <field name="model">klinik.kunjungan</field>
+        <field name="arch" type="xml">
+            <pivot string="Analisis Kunjungan" sample="1">
+                <field name="layanan_id" type="row"/>
+                <field name="tanggal_kunjungan" interval="day" type="col"/>
+                <field name="total_tagihan" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="view_klinik_kunjungan_graph" model="ir.ui.view">
+        <field name="name">klinik.kunjungan.graph</field>
+        <field name="model">klinik.kunjungan</field>
+        <field name="arch" type="xml">
+            <graph string="Grafik Kunjungan" type="bar" stacked="1" sample="1">
+                <field name="tanggal_kunjungan" interval="day"/>
+                <field name="kategori"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="view_klinik_kunjungan_calendar" model="ir.ui.view">
+        <field name="name">klinik.kunjungan.calendar</field>
+        <field name="model">klinik.kunjungan</field>
+        <field name="arch" type="xml">
+            <calendar string="Jadwal Kunjungan Ulang" date_start="tanggal_kembali" color="layanan_id"
+                      mode="month" quick_create="0" event_open_popup="1">
+                <field name="pasien_id"/>
+                <field name="layanan_id" filters="1"/>
+            </calendar>
+        </field>
+    </record>
+
+    <record id="action_klinik_antrean" model="ir.actions.act_window">
+        <field name="name">Antrean Hari Ini</field>
+        <field name="res_model">klinik.kunjungan</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="context">{'search_default_hari_ini': 1}</field>
+        <field name="domain">[('state', '!=', 'batal')]</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Belum ada pasien yang mendaftar hari ini</p>
+            <p>Klik Baru untuk mendaftarkan kunjungan; nomor antrean dibuat otomatis.</p>
+        </field>
+    </record>
+
+    <record id="action_klinik_kunjungan" model="ir.actions.act_window">
+        <field name="name">Semua Kunjungan</field>
+        <field name="res_model">klinik.kunjungan</field>
+        <field name="view_mode">list,kanban,form,pivot,graph</field>
+    </record>
+
+    <record id="action_klinik_kunjungan_ulang" model="ir.actions.act_window">
+        <field name="name">Jadwal Kunjungan Ulang</field>
+        <field name="res_model">klinik.kunjungan</field>
+        <field name="view_mode">calendar,list,form</field>
+        <field name="domain">[('tanggal_kembali', '!=', False), ('state', '=', 'selesai')]</field>
+    </record>
+
+    <record id="action_klinik_laporan_kunjungan" model="ir.actions.act_window">
+        <field name="name">Analisis Kunjungan</field>
+        <field name="res_model">klinik.kunjungan</field>
+        <field name="view_mode">graph,pivot,list</field>
+        <field name="domain">[('state', '=', 'selesai')]</field>
+    </record>
+</odoo>

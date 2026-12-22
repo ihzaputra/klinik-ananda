@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_klinik_akseptor_list" model="ir.ui.view">
+        <field name="name">klinik.akseptor.list</field>
+        <field name="model">klinik.akseptor</field>
+        <field name="arch" type="xml">
+            <list string="Akseptor KB">
+                <field name="name"/>
+                <field name="pasien_id"/>
+                <field name="suami_id"/>
+                <field name="metode_sekarang_id"/>
+                <field name="tanggal_pemberian_pertama"/>
+                <field name="tanggal_kembali"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_klinik_akseptor_form" model="ir.ui.view">
+        <field name="name">klinik.akseptor.form</field>
+        <field name="model">klinik.akseptor</field>
+        <field name="arch" type="xml">
+            <form string="Kartu Status Akseptor">
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group string="Akseptor">
+                            <field name="pasien_id" options="{'no_quick_create': True}"
+                                   context="{'default_is_patient': True, 'default_jenis_kelamin': 'P', 'form_view_ref': 'klinik_ananda.view_klinik_pasien_form'}"/>
+                            <field name="umur"/>
+                            <field name="suami_id"/>
+                            <label for="anak_hidup_laki" string="Anak Hidup (L / P)"/>
+                            <div class="o_row">
+                                <field name="anak_hidup_laki"/> / <field name="anak_hidup_perempuan"/>
+                            </div>
+                            <field name="persetujuan_tindakan"/>
+                        </group>
+                        <group string="Kontrasepsi">
+                            <field name="metode_sebelumnya_id"/>
+                            <field name="metode_sekarang_id"/>
+                            <field name="tanggal_pemberian_pertama"/>
+                            <field name="tanggal_kembali"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="riwayat_haid"/>
+                        <field name="riwayat_penyakit"/>
+                    </group>
+                    <notebook>
+                        <page string="Kunjungan KB" name="kunjungan">
+                            <field name="kunjungan_ids" readonly="1">
+                                <list>
+                                    <field name="tanggal"/>
+                                    <field name="metode_kb_id"/>
+                                    <field name="berat_badan"/>
+                                    <field name="tekanan_sistolik"/>
+                                    <field name="tekanan_diastolik"/>
+                                    <field name="pemeriksa_id"/>
+                                    <field name="tanggal_kembali"/>
+                                    <field name="state" widget="badge"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_klinik_akseptor_search" model="ir.ui.view">
+        <field name="name">klinik.akseptor.search</field>
+        <field name="model">klinik.akseptor</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="pasien_id"/>
+                <field name="metode_sekarang_id"/>
+                <filter name="kembali_7_hari" string="Jadwal Kembali 7 Hari"
+                        domain="[('tanggal_kembali', '&lt;=', (context_today() + relativedelta(days=7)).strftime('%Y-%m-%d'))]"/>
+                <group>
+                    <filter name="group_metode" string="Metode KB" context="{'group_by': 'metode_sekarang_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_klinik_akseptor" model="ir.actions.act_window">
+        <field name="name">Akseptor KB</field>
+        <field name="res_model">klinik.akseptor</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="view_klinik_metode_kb_list" model="ir.ui.view">
+        <field name="name">klinik.metode.kb.list</field>
+        <field name="model">klinik.metode.kb</field>
+        <field name="arch" type="xml">
+            <list string="Metode KB" editable="bottom">
+                <field name="sequence" widget="handle"/>
+                <field name="kode"/>
+                <field name="name"/>
+                <field name="jangka"/>
+                <field name="interval_kembali_hari"/>
+                <field name="product_id"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_klinik_metode_kb" model="ir.actions.act_window">
+        <field name="name">Metode KB</field>
+        <field name="res_model">klinik.metode.kb</field>
+        <field name="view_mode">list</field>
+    </record>
+</odoo>
