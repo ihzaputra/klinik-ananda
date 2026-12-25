@@ -555,3 +555,40 @@ class TestKlinik(AccountTestInvoicingCommon):
         self._isi_soap(kunjungan, tfu=24, tindakan_ids=[(0, 0, {'layanan_id': self.layanan_hb.id})])
         self.assertEqual(kunjungan.tfu, 24)
         self.assertEqual(len(kunjungan.tindakan_ids), 1)
+
+    def test_29_tindakan_tidak_boleh_sama_dengan_layanan_utama(self):
+        kunjungan = self._kunjungan(self.ibu, self.layanan_anc)
+        kunjungan.action_mulai_periksa()
+        with self.assertRaisesRegex(ValidationError, 'layanan utama'), self.env.cr.savepoint():
+            kunjungan.write({'tindakan_ids': [(0, 0, {'layanan_id': self.layanan_anc.id})]})
+        self.env.invalidate_all()
+        self.assertFalse(kunjungan.tindakan_ids, 'Baris tindakan ganda tidak tersimpan')
+        kunjungan.write({'tindakan_ids': [(0, 0, {'layanan_id': self.layanan_hb.id})]})
+        self.assertEqual(kunjungan.total_tagihan, self.layanan_anc.tarif + self.layanan_hb.tarif)
+        # Mengganti layanan utama menjadi layanan yang sudah ada di tindakan juga ditolak.
+        with self.assertRaisesRegex(ValidationError, 'layanan utama'), self.env.cr.savepoint():
+            kunjungan.layanan_id = self.layanan_hb
+
+    def test_30_tindakan_hanya_penunjang_atau_kategori_sama(self):
+        anc = self._kunjungan(self.ibu, self.layanan_anc)
+        anc.action_mulai_periksa()
+        with self.assertRaisesRegex(ValidationError, 'kunjungan terpisah'), self.env.cr.savepoint():
+            anc.write({'tindakan_ids': [(0, 0, {'layanan_id': self.layanan_kb.id})]})
+        self.env.invalidate_all()
+        self.assertFalse(anc.tindakan_ids, 'Layanan program lain tidak tersimpan sebagai tindakan')
+        usg = self.env.ref('klinik_ananda.layanan_usg')
+        konseling = self.env.ref('klinik_ananda.layanan_konseling')
+        anc.write({'tindakan_ids': [(0, 0, {'layanan_id': self.layanan_hb.id}),
+                                    (0, 0, {'layanan_id': usg.id}),
+                                    (0, 0, {'layanan_id': konseling.id})]})
+        self.assertEqual(len(anc.tindakan_ids), 3, 'Layanan penunjang boleh pada kunjungan apa pun')
+        # Tindakan dari program yang sama dengan layanan utama tetap boleh.
+        kb = self._kunjungan(self.ibu, self.layanan_kb)
+        kb.action_mulai_periksa()
+        implan = self.env.ref('klinik_ananda.layanan_pasang_implant')
+        kb.write({'tindakan_ids': [(0, 0, {'layanan_id': implan.id})]})
+        self.assertEqual(kb.tindakan_ids.layanan_id, implan)
+        # Mengganti layanan utama sehingga tindakan menjadi program lain juga ditolak.
+        with self.assertRaisesRegex(ValidationError, 'kunjungan terpisah'), self.env.cr.savepoint():
+            kb.layanan_id = self.layanan_umum
+

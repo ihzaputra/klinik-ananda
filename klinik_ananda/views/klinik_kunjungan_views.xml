@@ -67,9 +67,11 @@
             <form string="Kunjungan">
                 <header>
                     <button name="action_mulai_periksa" string="Mulai Periksa" type="object" class="btn-primary"
-                            invisible="state != 'antre' or not id" groups="klinik_ananda.group_klinik_medis"/>
+                            invisible="state != 'antre' or not id" groups="klinik_ananda.group_klinik_medis"
+                            confirm="Mulai pemeriksaan pasien ini sekarang? Waktu mulai periksa akan dicatat dan data pendaftaran (pasien, tanggal, layanan, pembayaran) tidak dapat diubah lagi."/>
                     <button name="action_selesai" string="Selesai Pemeriksaan" type="object" class="btn-primary"
-                            invisible="state != 'periksa'" groups="klinik_ananda.group_klinik_medis"/>
+                            invisible="state != 'periksa'" groups="klinik_ananda.group_klinik_medis"
+                            confirm="Selesaikan pemeriksaan ini? Pemeriksa, tindakan, resep dan imunisasi akan dikunci, dan isi klinis hanya dapat dikoreksi paling lama 2 x 24 jam."/>
                     <button name="action_daftarkan_bayi" string="Daftarkan Bayi" type="object" class="btn-secondary"
                             invisible="kategori != 'persalinan' or bayi_id or state not in ('periksa', 'selesai')"
                             groups="klinik_ananda.group_klinik_medis"/>
@@ -237,7 +239,8 @@
                         <page string="Tindakan &amp; Penunjang" name="tindakan" groups="klinik_ananda.group_klinik_medis">
                             <field name="tindakan_ids" readonly="state != 'periksa'">
                                 <list editable="bottom">
-                                    <field name="layanan_id" options="{'no_create': True}"/>
+                                    <field name="layanan_id" options="{'no_create': True}"
+                                           domain="[('id', '!=', parent.layanan_id), '|', ('kategori', 'in', ['lab', 'usg', 'konseling']), ('kategori', '=', parent.kategori)]"/>
                                     <field name="jumlah"/>
                                     <field name="currency_id" column_invisible="1"/>
                                     <field name="harga" widget="monetary"/>

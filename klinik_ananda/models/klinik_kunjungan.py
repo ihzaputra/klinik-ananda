@@ -22,6 +22,9 @@ FIELD_TERKUNCI = {
     'pasien_id', 'layanan_id', 'pemeriksa_id', 'tanggal', 'kehamilan_id', 'akseptor_id',
     'metode_kb_id', 'imunisasi_ids', 'tindakan_ids', 'resep_line_ids',
 }
+# Kategori layanan penunjang yang boleh ditambahkan sebagai tindakan pada kunjungan apa pun.
+# Layanan program (ANC, KB, imunisasi, persalinan, dll.) hanya boleh pada kunjungan berkategori sama.
+KATEGORI_PENUNJANG = ('lab', 'usg', 'konseling')
 # Isi pemeriksaan yang baru boleh diisi setelah tombol Mulai Periksa (bukan saat masih antre).
 FIELD_PEMERIKSAAN = FIELD_KOREKSI | {'metode_kb_id', 'imunisasi_ids', 'tindakan_ids', 'resep_line_ids'}
 
@@ -268,6 +271,10 @@ class KlinikKunjungan(models.Model):
                     raise ValidationError(f'{label} di luar batas wajar ({minimum}-{maksimum}): {nilai}.')
             if rec.tekanan_sistolik and rec.tekanan_diastolik and rec.tekanan_diastolik >= rec.tekanan_sistolik:
                 raise ValidationError('Tekanan diastolik harus lebih kecil dari tekanan sistolik.')
+
+    @api.constrains('layanan_id')
+    def _check_layanan_tambahan(self):
+        self.tindakan_ids._check_layanan_tambahan()
 
     @api.constrains('tanggal_kembali', 'tanggal_kunjungan')
     def _check_tanggal_kembali(self):
@@ -519,6 +526,20 @@ class KlinikKunjunganTindakan(models.Model):
     currency_id = fields.Many2one(related='kunjungan_id.currency_id')
     subtotal = fields.Monetary('Subtotal', compute='_compute_subtotal', store=True)
     catatan = fields.Char('Catatan')
+
+    @api.constrains('layanan_id', 'kunjungan_id')
+    def _check_layanan_tambahan(self):
+        for rec in self:
+            layanan, kunjungan = rec.layanan_id, rec.kunjungan_id
+            if layanan == kunjungan.layanan_id:
+                raise ValidationError(
+                    f'{layanan.name} sudah menjadi layanan utama kunjungan {kunjungan.name} '
+                    'dan sudah masuk tagihan; jangan ditambahkan lagi sebagai tindakan.')
+            if layanan.kategori not in KATEGORI_PENUNJANG and layanan.kategori != kunjungan.kategori:
+                raise ValidationError(
+                    f'{layanan.name} tidak dapat ditambahkan sebagai tindakan pada kunjungan '
+                    f'{kunjungan.layanan_id.name}. Daftarkan sebagai kunjungan terpisah agar datanya '
+                    'tercatat pada kartu dan laporan yang sesuai.')
 
     @api.depends('layanan_id')
     def _compute_harga(self):
