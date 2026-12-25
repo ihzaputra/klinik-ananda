@@ -3,6 +3,9 @@ from dateutil.relativedelta import relativedelta
 from odoo import api, fields, models
 from odoo.exceptions import ValidationError
 
+# Batas bawah usia reproduksi pada pendataan Pasangan Usia Subur (15-49 tahun).
+USIA_MINIMAL_KB = 15
+
 
 class ResPartner(models.Model):
     """Pasien disimpan pada tabel res.partner (satu tabel untuk ibu, ayah dan anak).
@@ -117,6 +120,15 @@ class ResPartner(models.Model):
                     partner.tanggal_imunisasi_berikutnya = (
                         partner.tanggal_lahir + relativedelta(months=baris.usia_bulan))
                     break
+
+    def _check_usia_kb(self, tanggal):
+        """Menolak pelayanan KB bila pasien belum berusia USIA_MINIMAL_KB pada tanggal tersebut."""
+        for partner in self:
+            lahir = partner.tanggal_lahir
+            if lahir and tanggal < lahir + relativedelta(years=USIA_MINIMAL_KB):
+                raise ValidationError(
+                    f'Pelayanan KB hanya untuk pasien berusia minimal {USIA_MINIMAL_KB} tahun. '
+                    f'{partner.name} belum mencapai usia tersebut; periksa kembali pasien yang dipilih.')
 
     @api.constrains('nik')
     def _check_nik(self):

@@ -53,6 +53,11 @@ class KlinikAkseptor(models.Model):
 
     _pasien_uniq = models.Constraint('unique (pasien_id)', 'Pasien ini sudah memiliki kartu akseptor KB.')
 
+    @api.constrains('pasien_id')
+    def _check_usia_kb(self):
+        for rec in self:
+            rec.pasien_id._check_usia_kb(fields.Date.context_today(rec))
+
     @api.depends('kunjungan_ids.state', 'kunjungan_ids.metode_kb_id', 'kunjungan_ids.tanggal_kembali')
     def _compute_kunjungan_terakhir(self):
         for rec in self:

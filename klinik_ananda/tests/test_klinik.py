@@ -592,3 +592,28 @@ class TestKlinik(AccountTestInvoicingCommon):
         with self.assertRaisesRegex(ValidationError, 'kunjungan terpisah'), self.env.cr.savepoint():
             kb.layanan_id = self.layanan_umum
 
+
+    def test_31_kb_ditolak_untuk_anak(self):
+        def pasien(nama, tanggal_lahir):
+            return self.env['res.partner'].create({
+                'name': nama, 'is_patient': True, 'jenis_kelamin': 'P', 'tanggal_lahir': tanggal_lahir})
+
+        bayi = pasien('By. Ny. Siti Aminah', self.today)
+        with self.assertRaisesRegex(ValidationError, '15 tahun'), self.env.cr.savepoint():
+            self._kunjungan(bayi, self.layanan_kb)
+        with self.assertRaisesRegex(ValidationError, '15 tahun'), self.env.cr.savepoint():
+            self.env['klinik.akseptor'].create({'pasien_id': bayi.id})
+        # Mengganti pasien atau layanan pada kunjungan yang sudah ada juga ditolak.
+        kb = self._kunjungan(self.ibu, self.layanan_kb)
+        with self.assertRaisesRegex(ValidationError, '15 tahun'), self.env.cr.savepoint():
+            kb.pasien_id = bayi
+        self.env.invalidate_all()
+        umum = self._kunjungan(bayi, self.layanan_umum)
+        with self.assertRaisesRegex(ValidationError, '15 tahun'), self.env.cr.savepoint():
+            umum.layanan_id = self.layanan_kb
+        self.env.invalidate_all()
+        # Batas: tepat 15 tahun pada hari kunjungan diterima, kurang satu hari ditolak.
+        batas = self.today - relativedelta(years=15)
+        self.assertTrue(self._kunjungan(pasien('Remaja Lima Belas', batas), self.layanan_kb))
+        with self.assertRaisesRegex(ValidationError, '15 tahun'), self.env.cr.savepoint():
+            self._kunjungan(pasien('Remaja Kurang Sehari', batas + relativedelta(days=1)), self.layanan_kb)

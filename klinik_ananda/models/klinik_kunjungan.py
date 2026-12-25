@@ -276,6 +276,12 @@ class KlinikKunjungan(models.Model):
     def _check_layanan_tambahan(self):
         self.tindakan_ids._check_layanan_tambahan()
 
+    @api.constrains('layanan_id', 'pasien_id', 'tanggal')
+    def _check_usia_kb(self):
+        for rec in self:
+            if rec.kategori == 'kb':
+                rec.pasien_id._check_usia_kb(rec.tanggal_kunjungan)
+
     @api.constrains('tanggal_kembali', 'tanggal_kunjungan')
     def _check_tanggal_kembali(self):
         for rec in self:
