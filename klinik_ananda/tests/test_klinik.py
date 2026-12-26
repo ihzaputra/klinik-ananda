@@ -162,6 +162,11 @@ class TestKlinik(AccountTestInvoicingCommon):
         self.assertEqual(kehamilan.trimester, '2')
         self.assertTrue(kehamilan.risiko_tinggi)
         self.assertIn('LILA', kehamilan.faktor_risiko_otomatis)
+        # Trimester limits of Permenkes 21/2021: 0-12 weeks, over 12 to 24 weeks, over 24 weeks.
+        for hari, trimester in ((84, '1'), (85, '2'), (168, '2'), (169, '3')):
+            kehamilan.hpht = self.today - timedelta(days=hari)
+            self.assertEqual(kehamilan.trimester, trimester, f'{hari} hari')
+        kehamilan.hpht = hpht
         k1 = self._kunjungan(self.ibu, self.layanan_anc)
         self.assertEqual(k1.kehamilan_id, kehamilan, 'Kartu ANC aktif tertaut otomatis')
         self._periksa_sampai_selesai(k1, tfu=20, djj=140)

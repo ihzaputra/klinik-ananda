@@ -63,9 +63,11 @@ class KlinikKehamilan(models.Model):
             rec.usia_kehamilan = False
             rec.trimester = False
             if rec.hpht and rec.state == 'hamil':
-                minggu, hari = divmod((today - rec.hpht).days, 7)
+                umur_hamil = (today - rec.hpht).days
+                minggu, hari = divmod(umur_hamil, 7)
                 rec.usia_kehamilan = f'{minggu} minggu {hari} hari'
-                rec.trimester = '1' if minggu < 14 else ('2' if minggu < 28 else '3')
+                # Permenkes 21/2021: 0-12 weeks, over 12 to 24 weeks, over 24 weeks.
+                rec.trimester = '1' if umur_hamil <= 12 * 7 else ('2' if umur_hamil <= 24 * 7 else '3')
 
     @api.depends('pasien_id.tanggal_lahir', 'hpht', 'tinggi_badan', 'lila', 'gravida', 'abortus')
     def _compute_faktor_risiko(self):
