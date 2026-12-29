@@ -217,6 +217,52 @@
                                 </list>
                             </field>
                         </page>
+                        <page string="Penapisan Ibu Bersalin" name="penapisan" invisible="kategori != 'persalinan'"
+                              groups="klinik_ananda.group_klinik_medis">
+                            <div class="alert alert-danger fw-bold" role="alert" invisible="penapisan_hasil != 'rujuk'">
+                                Ada penyulit: ibu perlu dirujuk.
+                            </div>
+                            <div class="alert alert-warning" role="status" invisible="penapisan_hasil != 'belum'">
+                                Penapisan belum dilakukan. Centang butir yang ada pada ibu, lalu centang
+                                "Penapisan sudah dilakukan".
+                            </div>
+                            <group>
+                                <group>
+                                    <field name="penapisan_dilakukan" readonly="not bisa_dikoreksi"/>
+                                    <field name="penapisan_hasil"/>
+                                </group>
+                            </group>
+                            <group>
+                                <group>
+                                    <field name="penapisan_sesar" readonly="not bisa_dikoreksi"/>
+                                    <field name="penapisan_perdarahan" readonly="not bisa_dikoreksi"/>
+                                    <field name="penapisan_kurang_bulan" readonly="not bisa_dikoreksi"/>
+                                    <field name="penapisan_mekonium" readonly="not bisa_dikoreksi"/>
+                                    <field name="penapisan_ketuban_lama" readonly="not bisa_dikoreksi"/>
+                                    <field name="penapisan_ketuban_kurang_bulan" readonly="not bisa_dikoreksi"/>
+                                    <field name="penapisan_ikterus" readonly="not bisa_dikoreksi"/>
+                                    <field name="penapisan_anemia" readonly="not bisa_dikoreksi"/>
+                                    <field name="penapisan_infeksi" readonly="not bisa_dikoreksi"/>
+                                    <field name="penapisan_preeklampsia" readonly="not bisa_dikoreksi"/>
+                                    <field name="penapisan_tfu" readonly="not bisa_dikoreksi"/>
+                                    <field name="penapisan_gawat_janin" readonly="not bisa_dikoreksi"/>
+                                </group>
+                                <group>
+                                    <field name="penapisan_kepala" readonly="not bisa_dikoreksi"/>
+                                    <field name="penapisan_presentasi" readonly="not bisa_dikoreksi"/>
+                                    <field name="penapisan_majemuk" readonly="not bisa_dikoreksi"/>
+                                    <field name="penapisan_gemeli" readonly="not bisa_dikoreksi"/>
+                                    <field name="penapisan_tali_pusat" readonly="not bisa_dikoreksi"/>
+                                    <field name="penapisan_syok" readonly="not bisa_dikoreksi"/>
+                                    <field name="penapisan_tki" readonly="not bisa_dikoreksi"/>
+                                    <field name="penapisan_pelayaran" readonly="not bisa_dikoreksi"/>
+                                    <field name="penapisan_tato" readonly="not bisa_dikoreksi"/>
+                                    <field name="penapisan_hiv" readonly="not bisa_dikoreksi"/>
+                                    <field name="penapisan_pms" readonly="not bisa_dikoreksi"/>
+                                    <field name="penapisan_anak_mahal" readonly="not bisa_dikoreksi"/>
+                                </group>
+                            </group>
+                        </page>
                         <page string="Persalinan" name="persalinan" invisible="kategori != 'persalinan'"
                               groups="klinik_ananda.group_klinik_medis">
                             <group>

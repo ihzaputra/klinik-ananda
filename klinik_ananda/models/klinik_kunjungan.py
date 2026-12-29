@@ -9,13 +9,24 @@ MEDIS = 'klinik_ananda.group_klinik_medis'
 # Permenkes 24/2022 Pasal 30 ayat (6): perbaikan data paling lama 2 x 24 jam sejak data diinput.
 BATAS_KOREKSI = timedelta(hours=48)
 
+# Butir lembar penapisan ibu bersalin yang dipakai klinik, sesuai urutan pada lembarnya.
+FIELD_PENAPISAN = (
+    'penapisan_sesar', 'penapisan_perdarahan', 'penapisan_kurang_bulan',
+    'penapisan_mekonium', 'penapisan_ketuban_lama', 'penapisan_ketuban_kurang_bulan',
+    'penapisan_ikterus', 'penapisan_anemia', 'penapisan_infeksi',
+    'penapisan_preeklampsia', 'penapisan_tfu', 'penapisan_gawat_janin',
+    'penapisan_kepala', 'penapisan_presentasi', 'penapisan_majemuk',
+    'penapisan_gemeli', 'penapisan_tali_pusat', 'penapisan_syok',
+    'penapisan_tki', 'penapisan_pelayaran', 'penapisan_tato',
+    'penapisan_hiv', 'penapisan_pms', 'penapisan_anak_mahal',
+)
 # Isi klinis yang masih boleh dikoreksi selama batas waktu koreksi.
 FIELD_KOREKSI = {
     'subjektif', 'objektif', 'pemeriksaan_penunjang', 'assessment', 'plan', 'diagnosa_ids',
     'berat_badan', 'tinggi_badan', 'tekanan_sistolik', 'tekanan_diastolik', 'suhu', 'nadi',
     'respirasi', 'lila', 'tanggal_kembali', 'tfu', 'djj', 'presentasi',
     'waktu_lahir', 'jenis_persalinan', 'bayi_jenis_kelamin', 'bayi_berat_lahir',
-    'bayi_panjang_lahir', 'apgar_1', 'apgar_5',
+    'bayi_panjang_lahir', 'apgar_1', 'apgar_5', 'penapisan_dilakukan', *FIELD_PENAPISAN,
 }
 # Data yang tidak boleh berubah setelah kunjungan selesai (memengaruhi tagihan, stok, kartu).
 FIELD_TERKUNCI = {
@@ -123,6 +134,36 @@ class KlinikKunjungan(models.Model):
     imunisasi_berikutnya_id = fields.Many2one(related='pasien_id.imunisasi_berikutnya_id')
     tanggal_imunisasi_berikutnya = fields.Date(related='pasien_id.tanggal_imunisasi_berikutnya')
 
+    # Penapisan ibu bersalin: satu butir "Ya" berarti ibu perlu dirujuk.
+    penapisan_dilakukan = fields.Boolean('Penapisan sudah dilakukan', groups=MEDIS)
+    penapisan_hasil = fields.Selection([
+        ('belum', 'Belum dilakukan'), ('normal', 'Tidak ada penyulit'), ('rujuk', 'Perlu dirujuk'),
+    ], string='Hasil Penapisan', compute='_compute_penapisan_hasil', groups=MEDIS)
+    penapisan_sesar = fields.Boolean('1. Riwayat bedah sesar', groups=MEDIS)
+    penapisan_perdarahan = fields.Boolean('2. Perdarahan pervaginam', groups=MEDIS)
+    penapisan_kurang_bulan = fields.Boolean('3. Kehamilan kurang bulan', groups=MEDIS)
+    penapisan_mekonium = fields.Boolean('4. Ketuban pecah dengan mekonium kental', groups=MEDIS)
+    penapisan_ketuban_lama = fields.Boolean('5. Ketuban pecah lama (lebih dari 24 jam)', groups=MEDIS)
+    penapisan_ketuban_kurang_bulan = fields.Boolean('6. Ketuban pecah pada kehamilan kurang bulan', groups=MEDIS)
+    penapisan_ikterus = fields.Boolean('7. Ikterus', groups=MEDIS)
+    penapisan_anemia = fields.Boolean('8. Anemia berat', groups=MEDIS)
+    penapisan_infeksi = fields.Boolean('9. Tanda/gejala infeksi', groups=MEDIS)
+    penapisan_preeklampsia = fields.Boolean('10. Preeklampsia/hipertensi dalam kehamilan', groups=MEDIS)
+    penapisan_tfu = fields.Boolean('11. Tinggi fundus uteri 40 cm atau lebih', groups=MEDIS)
+    penapisan_gawat_janin = fields.Boolean('12. Gawat janin', groups=MEDIS)
+    penapisan_kepala = fields.Boolean('13. Primipara fase aktif dengan kepala janin masih 5/5', groups=MEDIS)
+    penapisan_presentasi = fields.Boolean('14. Presentasi bukan belakang kepala', groups=MEDIS)
+    penapisan_majemuk = fields.Boolean('15. Presentasi majemuk', groups=MEDIS)
+    penapisan_gemeli = fields.Boolean('16. Kehamilan gemeli', groups=MEDIS)
+    penapisan_tali_pusat = fields.Boolean('17. Tali pusat menumbung', groups=MEDIS)
+    penapisan_syok = fields.Boolean('18. Syok', groups=MEDIS)
+    penapisan_tki = fields.Boolean('19. Bumil TKI', groups=MEDIS)
+    penapisan_pelayaran = fields.Boolean('20. Bumil suami pelayaran', groups=MEDIS)
+    penapisan_tato = fields.Boolean('21. Suami/bumil bertato', groups=MEDIS)
+    penapisan_hiv = fields.Boolean('22. HIV/AIDS', groups=MEDIS)
+    penapisan_pms = fields.Boolean('23. PMS', groups=MEDIS)
+    penapisan_anak_mahal = fields.Boolean('24. Anak mahal', groups=MEDIS)
+
     # Persalinan
     waktu_lahir = fields.Datetime('Waktu Lahir')
     jenis_persalinan = fields.Selection([
@@ -163,10 +204,20 @@ class KlinikKunjungan(models.Model):
         for rec in self:
             rec.tanggal_kunjungan = fields.Datetime.context_timestamp(rec, rec.tanggal).date() if rec.tanggal else False
 
-    @api.depends('pasien_id')
+    @api.depends('pasien_id', 'layanan_id.kategori')
     def _compute_jenis_pembayaran(self):
+        # Di klinik ini BPJS hanya dipakai untuk persalinan; petugas tetap dapat mengubahnya.
         for rec in self:
-            rec.jenis_pembayaran = rec.pasien_id.jenis_pembayaran or 'umum'
+            bpjs = rec.layanan_id.kategori == 'persalinan' and rec.pasien_id.jenis_pembayaran == 'bpjs'
+            rec.jenis_pembayaran = 'bpjs' if bpjs else 'umum'
+
+    @api.depends('penapisan_dilakukan', *FIELD_PENAPISAN)
+    def _compute_penapisan_hasil(self):
+        for rec in self:
+            if any(rec[name] for name in FIELD_PENAPISAN):
+                rec.penapisan_hasil = 'rujuk'
+            else:
+                rec.penapisan_hasil = 'normal' if rec.penapisan_dilakukan else 'belum'
 
     @api.depends('tanggal', 'waktu_mulai_periksa', 'waktu_selesai')
     def _compute_durasi(self):
@@ -360,6 +411,8 @@ class KlinikKunjungan(models.Model):
         field = self._fields[name]
         if field.type in ('many2one', 'many2many', 'one2many'):
             return ', '.join(nilai.mapped('display_name'))
+        if field.type == 'boolean':
+            return 'Ya' if nilai else 'Tidak'
         if field.type == 'selection':
             return dict(field._description_selection(self.env)).get(nilai, '') if nilai else ''
         return '' if nilai is False or nilai is None else str(nilai)

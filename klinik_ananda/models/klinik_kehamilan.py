@@ -5,6 +5,12 @@ from dateutil.relativedelta import relativedelta
 from odoo import api, fields, models
 from odoo.exceptions import ValidationError
 
+# Faktor risiko Permenkes 21/2021 yang dinilai bidan (tidak dapat dihitung dari data lain).
+FIELD_FAKTOR_RISIKO = (
+    'hamil_pertama_lama', 'riwayat_sesar', 'riwayat_vakum_forsep', 'riwayat_perdarahan_nifas',
+    'kehamilan_ganda', 'kelainan_letak', 'kelainan_besar_janin', 'hipertensi',
+)
+
 
 class KlinikKehamilan(models.Model):
     """Kartu Status ANC: satu record untuk satu episode kehamilan."""
@@ -32,6 +38,16 @@ class KlinikKehamilan(models.Model):
     abortus = fields.Integer('A (Abortus)')
     anak_hidup = fields.Integer('Ah (Anak Hidup)')
     anak_mati = fields.Integer('Am (Anak Mati)')
+    tanggal_persalinan_terakhir = fields.Date('Persalinan Terakhir',
+                                              help='Tanggal persalinan sebelumnya, untuk menilai jarak kehamilan.')
+    hamil_pertama_lama = fields.Boolean('Hamil pertama setelah menikah 4 tahun atau lebih')
+    riwayat_sesar = fields.Boolean('Riwayat bedah sesar')
+    riwayat_vakum_forsep = fields.Boolean('Riwayat persalinan dengan vakum/forsep')
+    riwayat_perdarahan_nifas = fields.Boolean('Riwayat perdarahan pascapersalinan/transfusi')
+    kehamilan_ganda = fields.Boolean('Gemeli/kehamilan ganda')
+    kelainan_letak = fields.Boolean('Kelainan letak/posisi janin')
+    kelainan_besar_janin = fields.Boolean('Kelainan besar janin')
+    hipertensi = fields.Boolean('Hipertensi')
     tinggi_badan = fields.Float('TB (cm)')
     lila = fields.Float('LILA (cm)')
     status_tt = fields.Selection([
@@ -69,25 +85,39 @@ class KlinikKehamilan(models.Model):
                 # Permenkes 21/2021: 0-12 weeks, over 12 to 24 weeks, over 24 weeks.
                 rec.trimester = '1' if umur_hamil <= 12 * 7 else ('2' if umur_hamil <= 24 * 7 else '3')
 
-    @api.depends('pasien_id.tanggal_lahir', 'hpht', 'tinggi_badan', 'lila', 'gravida', 'abortus')
+    @api.depends('pasien_id.tanggal_lahir', 'hpht', 'tinggi_badan', 'lila', 'para', 'abortus',
+                 'tanggal_persalinan_terakhir', *FIELD_FAKTOR_RISIKO,
+                 'kunjungan_ids.tanggal_kunjungan', 'kunjungan_ids.kategori', 'kunjungan_ids.state')
     def _compute_faktor_risiko(self):
+        # Faktor risiko ibu hamil menurut lampiran Permenkes 21/2021; TB dan LILA skrining tambahan.
         for rec in self:
             catatan = []
             lahir = rec.pasien_id.tanggal_lahir
             if lahir and rec.hpht:
                 umur = relativedelta(rec.hpht, lahir).years
-                if umur < 20:
-                    catatan.append(f'Usia ibu terlalu muda ({umur} tahun, < 20 tahun)')
-                elif umur > 35:
-                    catatan.append(f'Usia ibu terlalu tua ({umur} tahun, > 35 tahun)')
+                if umur <= 16:
+                    catatan.append(f'Usia ibu terlalu muda ({umur} tahun, 16 tahun atau kurang)')
+                elif umur >= 35:
+                    catatan.append(f'Usia ibu terlalu tua ({umur} tahun, 35 tahun atau lebih)')
+            terakhir = rec.tanggal_persalinan_terakhir
+            if terakhir and rec.hpht:
+                if rec.hpht <= terakhir + relativedelta(years=2):
+                    catatan.append('Anak terkecil berusia 2 tahun atau kurang (jarak terlalu dekat)')
+                elif rec.hpht > terakhir + relativedelta(years=10):
+                    catatan.append('Jarak dari persalinan terakhir lebih dari 10 tahun')
+            if rec.para >= 4:
+                catatan.append(f'Sudah bersalin {rec.para} kali (4 kali atau lebih)')
+            if rec.abortus >= 1:
+                catatan.append(f'Riwayat keguguran/gagal kehamilan {rec.abortus} kali')
+            catatan += [rec._fields[name].string for name in FIELD_FAKTOR_RISIKO if rec[name]]
+            if rec.hpht and any(
+                    k.kategori == 'anc' and k.state != 'batal' and (k.tanggal_kunjungan - rec.hpht).days > 280
+                    for k in rec.kunjungan_ids):
+                catatan.append('Kehamilan lebih dari 40 minggu')
             if rec.tinggi_badan and rec.tinggi_badan < 145:
                 catatan.append(f'Tinggi badan < 145 cm ({rec.tinggi_badan:g} cm)')
             if rec.lila and rec.lila < 23.5:
                 catatan.append(f'LILA < 23,5 cm, risiko Kurang Energi Kronis ({rec.lila:g} cm)')
-            if rec.gravida >= 4:
-                catatan.append(f'Kehamilan ke-{rec.gravida} (grande multigravida)')
-            if rec.abortus >= 2:
-                catatan.append(f'Riwayat abortus {rec.abortus} kali')
             rec.faktor_risiko_otomatis = '\n'.join(catatan) or 'Tidak ditemukan faktor risiko dari data skrining.'
             rec.risiko_tinggi = bool(catatan)
 
@@ -104,6 +134,12 @@ class KlinikKehamilan(models.Model):
                 raise ValidationError('HPHT tidak boleh melebihi tanggal hari ini.')
             if (today - rec.hpht).days > 310 and rec.state == 'hamil':
                 raise ValidationError('HPHT lebih dari 44 minggu yang lalu; periksa kembali tanggalnya.')
+
+    @api.constrains('hpht', 'tanggal_persalinan_terakhir')
+    def _check_persalinan_terakhir(self):
+        for rec in self:
+            if rec.tanggal_persalinan_terakhir and rec.tanggal_persalinan_terakhir >= rec.hpht:
+                raise ValidationError('Tanggal persalinan terakhir harus sebelum HPHT kehamilan ini.')
 
     @api.constrains('pasien_id', 'state')
     def _check_satu_kehamilan_aktif(self):

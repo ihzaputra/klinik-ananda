@@ -326,9 +326,9 @@ class TestKlinik(AccountTestInvoicingCommon):
 
         pasien_bpjs = self.env['res.partner'].create({
             'name': 'Pasien BPJS', 'is_patient': True, 'jenis_pembayaran': 'bpjs', 'no_bpjs': '0001234567890'})
-        kunjungan_bpjs = self._kunjungan(pasien_bpjs, self.layanan_umum)
+        kunjungan_bpjs = self._kunjungan(pasien_bpjs, self.layanan_persalinan)
         self.assertEqual(kunjungan_bpjs.jenis_pembayaran, 'bpjs')
-        self._periksa_sampai_selesai(kunjungan_bpjs)
+        self._periksa_sampai_selesai(kunjungan_bpjs, waktu_lahir=fields.Datetime.now(), jenis_persalinan='spontan')
         self.assertEqual(kunjungan_bpjs.status_bayar, 'bpjs')
         with self.assertRaises(UserError):
             kunjungan_bpjs.action_buat_tagihan()
@@ -622,3 +622,89 @@ class TestKlinik(AccountTestInvoicingCommon):
         self.assertTrue(self._kunjungan(pasien('Remaja Lima Belas', batas), self.layanan_kb))
         with self.assertRaisesRegex(ValidationError, '15 tahun'), self.env.cr.savepoint():
             self._kunjungan(pasien('Remaja Kurang Sehari', batas + relativedelta(days=1)), self.layanan_kb)
+
+    def test_32_faktor_risiko_permenkes_21(self):
+        hpht = self.today - timedelta(weeks=10)
+
+        def pasien(umur):
+            return self.env['res.partner'].create({
+                'name': f'Ibu {umur} Tahun', 'is_patient': True, 'jenis_kelamin': 'P',
+                'tanggal_lahir': hpht - relativedelta(years=umur)})
+
+        def kartu(ibu, **vals):
+            return self.env['klinik.kehamilan'].create({'pasien_id': ibu.id, 'hpht': hpht, **vals})
+
+        # Usia pada HPHT: 16 tahun atau kurang dan 35 tahun atau lebih.
+        for umur, berisiko in ((16, True), (17, False), (34, False), (35, True)):
+            self.assertEqual(kartu(pasien(umur)).risiko_tinggi, berisiko, f'{umur} tahun')
+        kehamilan = kartu(pasien(25), gravida=4, para=3)
+        self.assertFalse(kehamilan.risiko_tinggi, 'Bersalin 3 kali belum berisiko, berapa pun gravidanya')
+        kehamilan.para = 4
+        self.assertIn('4 kali', kehamilan.faktor_risiko_otomatis)
+        kehamilan.write({'para': 1, 'abortus': 1})
+        self.assertIn('keguguran', kehamilan.faktor_risiko_otomatis)
+        kehamilan.abortus = 0
+        # Jarak dari persalinan terakhir: 2 tahun atau kurang, atau lebih dari 10 tahun.
+        dua, sepuluh, hari = relativedelta(years=2), relativedelta(years=10), relativedelta(days=1)
+        for terakhir, berisiko in ((hpht - dua, True), (hpht - dua - hari, False),
+                                   (hpht - sepuluh, False), (hpht - sepuluh - hari, True)):
+            kehamilan.tanggal_persalinan_terakhir = terakhir
+            self.assertEqual(kehamilan.risiko_tinggi, berisiko, f'persalinan terakhir {terakhir}')
+        kehamilan.tanggal_persalinan_terakhir = False
+        with self.assertRaisesRegex(ValidationError, 'sebelum HPHT'), self.env.cr.savepoint():
+            kehamilan.tanggal_persalinan_terakhir = hpht
+        self.env.invalidate_all()
+        for name in ('hamil_pertama_lama', 'riwayat_sesar', 'riwayat_vakum_forsep', 'riwayat_perdarahan_nifas',
+                     'kehamilan_ganda', 'kelainan_letak', 'kelainan_besar_janin', 'hipertensi'):
+            kehamilan[name] = True
+            self.assertEqual(kehamilan.faktor_risiko_otomatis, kehamilan._fields[name].string)
+            self.assertTrue(kehamilan.risiko_tinggi)
+            kehamilan[name] = False
+            self.assertFalse(kehamilan.risiko_tinggi)
+        # Lebih dari 40 minggu dinilai dari tanggal kunjungan ANC.
+        kehamilan.hpht = self.today - timedelta(days=280)
+        self._kunjungan(kehamilan.pasien_id, self.layanan_anc)
+        self.assertFalse(kehamilan.risiko_tinggi, 'Tepat 40 minggu')
+        kehamilan.hpht = self.today - timedelta(days=281)
+        self.assertEqual(kehamilan.faktor_risiko_otomatis, 'Kehamilan lebih dari 40 minggu')
+
+    def test_33_penapisan_ibu_bersalin(self):
+        butir = [name for name in self.env['klinik.kunjungan']._fields
+                 if name.startswith('penapisan_') and name not in ('penapisan_dilakukan', 'penapisan_hasil')]
+        self.assertEqual(len(butir), 24)
+        kunjungan = self._kunjungan(self.ibu, self.layanan_persalinan).with_user(self.user_bidan)
+        self.assertEqual(kunjungan.penapisan_hasil, 'belum')
+        with self.assertRaisesRegex(UserError, 'Mulai Periksa'):
+            kunjungan.penapisan_sesar = True
+        kunjungan.action_mulai_periksa()
+        kunjungan.penapisan_dilakukan = True
+        self.assertEqual(kunjungan.penapisan_hasil, 'normal')
+        for name in butir:
+            kunjungan[name] = True
+            self.assertEqual(kunjungan.penapisan_hasil, 'rujuk', name)
+            kunjungan[name] = False
+        self.assertTrue(kunjungan.waktu_input_klinis, 'Penapisan adalah data klinis')
+        with self.assertRaises(AccessError):
+            kunjungan.with_user(self.user_admin).read(['penapisan_sesar'])
+        self._isi_soap(kunjungan, waktu_lahir=fields.Datetime.now(), jenis_persalinan='spontan')
+        kunjungan.action_selesai()
+        kunjungan.penapisan_perdarahan = True
+        log = kunjungan.koreksi_ids
+        self.assertEqual((log.field, log.nilai_lama, log.nilai_baru), ('2. Perdarahan pervaginam', 'Tidak', 'Ya'))
+        kunjungan.sudo().waktu_input_klinis = fields.Datetime.now() - timedelta(hours=49)
+        with self.assertRaisesRegex(UserError, '2 x 24 jam'):
+            kunjungan.penapisan_perdarahan = False
+
+    def test_34_bpjs_hanya_untuk_persalinan(self):
+        pasien = self.env['res.partner'].create({
+            'name': 'Ibu BPJS', 'is_patient': True, 'jenis_kelamin': 'P', 'tanggal_lahir': '1996-01-01',
+            'jenis_pembayaran': 'bpjs', 'no_bpjs': '0001234567891'})
+        kunjungan = self._kunjungan(pasien, self.layanan_kb)
+        self.assertEqual(kunjungan.jenis_pembayaran, 'umum')
+        kunjungan.layanan_id = self.layanan_persalinan
+        self.assertEqual(kunjungan.jenis_pembayaran, 'bpjs')
+        kunjungan.layanan_id = self.layanan_umum
+        self.assertEqual(kunjungan.jenis_pembayaran, 'umum')
+        kunjungan.jenis_pembayaran = 'bpjs'
+        self.assertEqual(kunjungan.status_bayar, 'bpjs', 'Petugas tetap dapat memilih BPJS')
+        self.assertEqual(self._kunjungan(self.ibu, self.layanan_persalinan).jenis_pembayaran, 'umum')

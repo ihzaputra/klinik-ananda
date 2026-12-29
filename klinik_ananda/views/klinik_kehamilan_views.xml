@@ -56,6 +56,21 @@
                             <field name="tinggi_badan"/>
                             <field name="lila"/>
                             <field name="status_tt"/>
+                            <field name="tanggal_persalinan_terakhir"/>
+                        </group>
+                        <group string="Riwayat Obstetri">
+                            <field name="riwayat_sesar"/>
+                            <field name="riwayat_vakum_forsep"/>
+                            <field name="riwayat_perdarahan_nifas"/>
+                            <field name="hamil_pertama_lama"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group string="Kondisi Kehamilan Ini">
+                            <field name="kehamilan_ganda"/>
+                            <field name="kelainan_letak"/>
+                            <field name="kelainan_besar_janin"/>
+                            <field name="hipertensi"/>
                         </group>
                         <group string="Faktor Risiko">
                             <field name="faktor_risiko_otomatis" nolabel="1" colspan="2" class="text-danger"
